@@ -1,4 +1,4 @@
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { cp, mkdir, copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
@@ -18,11 +18,29 @@ const pdfjs = resolve(output, "vendor/pdfjs");
 await rm(pdfjs, { recursive: true, force: true });
 await mkdir(resolve(pdfjs, "build"), { recursive: true });
 await mkdir(resolve(pdfjs, "web"), { recursive: true });
-for (const name of ["pdf.min.mjs", "pdf.worker.min.mjs"]) {
-  await copyFile(`node_modules/pdfjs-dist/legacy/build/${name}`, resolve(pdfjs, "build", name));
+await copyFile("node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs", resolve(pdfjs, "build/pdf.worker.min.mjs"));
+// PDF.js sizes each page with CSS round(), which WebViews before Chrome 125 do not know: the page
+// height becomes 0 and the rendered canvas is invisible (seen on an API 35 emulator, WebView 124).
+// Where round() is missing, the same size is given with calc() instead.
+{
+  const pattern = /round\(down, (var\(--total-scale-factor\) \* \$\{([A-Za-z_$][\w$]*)\}px), var\(--scale-round-([xy])\)\)/g;
+  const source = await readFile("node_modules/pdfjs-dist/legacy/build/pdf.min.mjs", "utf8");
+  let patched = 0;
+  const code = source.replace(pattern, (match, size) => {
+    patched += 1;
+    return `\${globalThis.CSS?.supports?.("width","round(down, 1px, 1px)")?\`${match}\`:\`calc(${size})\`}`;
+  });
+  if (patched !== 2) throw new Error(`PDF.js round() sizes: expected 2 places to patch, found ${patched}. Check scripts/build-mobile.js after a PDF.js update.`);
+  await writeFile(resolve(pdfjs, "build/pdf.min.mjs"), code);
 }
-for (const name of ["pdf_viewer.mjs", "pdf_viewer.css"]) {
-  await copyFile(`node_modules/pdfjs-dist/legacy/web/${name}`, resolve(pdfjs, "web", name));
+await copyFile("node_modules/pdfjs-dist/legacy/web/pdf_viewer.mjs", resolve(pdfjs, "web/pdf_viewer.mjs"));
+// The viewer CSS uses nested rules (".canvasWrapper { canvas { width: 100% } }") and light-dark(),
+// which WebViews before Chrome 120 ignore: the page canvas is then drawn at its full pixel size and
+// only its blank top-left corner shows. esbuild rewrites them into plain rules for the same target as
+// the app bundle.
+{
+  const { code } = await transform(await readFile("node_modules/pdfjs-dist/legacy/web/pdf_viewer.css", "utf8"), { loader: "css", target: "chrome80" });
+  await writeFile(resolve(pdfjs, "web/pdf_viewer.css"), code);
 }
 await cp("node_modules/pdfjs-dist/legacy/web/images", resolve(pdfjs, "web/images"), { recursive: true });
 for (const name of ["cmaps", "standard_fonts", "wasm", "iccs"]) {

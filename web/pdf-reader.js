@@ -13,7 +13,9 @@ const DEFAULT_LIBRARY_BASE = "/node_modules/pdfjs-dist/";
 const PAGE_COLORS = Object.freeze({
   light: null,
   sepia: { background: "#f4ecd8", foreground: "#3f3428" },
-  dark: { background: "#1d1f21", foreground: "#e3e3e3" }
+  dark: { background: "#1d1f21", foreground: "#e3e3e3" },
+  // Eye comfort: text and lines in one dark grey on paper; pictures are greyed by CSS (.theme-paper canvas).
+  paper: { background: "#ebe7de", foreground: "#262626" }
 });
 
 let libraryPromise = null;
@@ -139,6 +141,8 @@ export class PdfReader {
       annotationEditorMode: pdfjsLib.AnnotationEditorType.DISABLE,
       pageColors: PAGE_COLORS[theme] || null,
       maxCanvasPixels: this.isMobile ? 2 ** 24 : undefined,
+      // Phones: no shadow border around pages, so the page width uses the whole screen.
+      removePageBorders: this.isMobile,
       supportsPinchToZoom: true
     });
     this.linkService.setViewer(this.viewer);
@@ -290,11 +294,30 @@ export class PdfReader {
     return this.viewer?.nextPage() || false;
   }
 
-  // Tap paging on the phone: scroll one screen while the zoomed page (or the continuous view) has
-  // more to show in that direction, then move to the next or previous page.
+  // Smooth scrolling, except in the eye-comfort theme (e-ink look) and when the system asks for less motion.
+  #scrollTo(top) {
+    const instant = document.body.classList.contains("theme-paper") || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    this.container.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+  }
+
+  // Tap paging on the phone. The continuous view only scrolls one screen (with a small overlap), so the
+  // part already on screen stays in view instead of jumping to the top of the next page. In page mode a
+  // page larger than the screen scrolls one screen at a time first, then the next or previous page opens.
   step(direction) {
     const container = this.container;
     const amount = Math.round(container.clientHeight * 0.9);
+    if (this.viewer && this.viewer.scrollMode !== this.viewerLib.ScrollMode.PAGE) {
+      const end = container.scrollHeight - container.clientHeight;
+      if (direction === "next" && container.scrollTop < end - 2) {
+        this.#scrollTo(Math.min(end, container.scrollTop + amount));
+        return true;
+      }
+      if (direction === "previous" && container.scrollTop > 2) {
+        this.#scrollTo(Math.max(0, container.scrollTop - amount));
+        return true;
+      }
+      return false;
+    }
     // Bounds of the current page (PDF.js leaves margins around pages, so the container edges are not page edges).
     const page = this.viewer?.getPageView?.(this.pageNumber - 1)?.div;
     const box = page?.getBoundingClientRect();
@@ -304,19 +327,24 @@ export class PdfReader {
     // A few pixels left above or below are not worth a tap: treat them as the page edge.
     const slack = Math.max(2, container.clientHeight * 0.05);
     if (direction === "next" && container.scrollTop + container.clientHeight < bottom - slack) {
-      container.scrollTop = Math.min(bottom - container.clientHeight, container.scrollTop + amount);
+      this.#scrollTo(Math.min(bottom - container.clientHeight, container.scrollTop + amount));
       return true;
     }
     if (direction === "previous" && container.scrollTop > top + slack) {
-      container.scrollTop = Math.max(top, container.scrollTop - amount);
+      this.#scrollTo(Math.max(top, container.scrollTop - amount));
       return true;
     }
     return direction === "next" ? this.next() : this.previous({ toBottom: true });
   }
 
+  // PDF.js shows the previous page synchronously, so moving to its bottom in the same task avoids a
+  // flash of the page top; the next frame repeats it in case the page grew while rendering.
   previous({ toBottom = false } = {}) {
     const moved = this.viewer?.previousPage() || false;
-    if (moved && toBottom) requestAnimationFrame(() => { this.container.scrollTop = this.container.scrollHeight; });
+    if (moved && toBottom) {
+      this.container.scrollTop = this.container.scrollHeight;
+      requestAnimationFrame(() => { this.container.scrollTop = this.container.scrollHeight; });
+    }
     return moved;
   }
 
@@ -364,7 +392,7 @@ export class PdfReader {
     const rect = this.container.getBoundingClientRect();
     const [top, left] = this.viewer.containerTopLeft;
     this.viewer.updateScale({
-      drawingDelay: 400,
+      drawingDelay: 200,
       scaleFactor: Math.min(5, Math.max(0.25, next)) / this.viewer.currentScale,
       origin: [center.x - rect.left + left, center.y - rect.top + top]
     });

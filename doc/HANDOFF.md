@@ -75,7 +75,17 @@ npm.cmd run android:install
 - 앱 내부 책/주석/읽기 기록과 Codex 채팅은 이 저장소 문서 동기화와 별개다. 앱 데이터의 PC 간 자동 동기화는 구현되지 않았다.
 - 테스트 화면 캡처는 과거 UI 참고 자료이며 현재 버전의 실기기 검증 증거로 간주하지 않는다.
 
-## 최신 상태 (2026-11-10)
+## 최신 상태 (2026-11-26)
+
+- 이날 작업은 커밋·푸시됨(작업 공간에서 커밋). 이 PC의 작업 폴더는 같은 내용이 커밋 안 된 변경으로 남아 있으므로 `git stash push -u -m before-pull` → `git pull --ff-only origin master` → `git status`가 깨끗한지 확인 → `git stash drop`.
+- 새 문서 기본 보기 = 연속 스크롤. 에뮬레이터 실행은 저장소 맨 위 `emulator.bat`([ANDROID.md](ANDROID.md)). 휴대폰 PDF.js는 `scripts/build-mobile.js`가 round() 대체·CSS 중첩 풀기를 적용해 복사.
+- 다음 배포: `build_aab.bat`(0.1.20, versionCode 21) → Play Console. 빌드가 올린 버전 파일(`package.json`, `android/app/build.gradle`, `src/core/appVersion.js`)은 커밋.
+
+- Google Play 프로덕션 등록 완료(사용자 알림).
+- 같은 날 구현(미커밋, 버전 그대로 0.1.19): 눈 편한 모드 테마(`paper`), PDF 아래쪽 탭·관성 스크롤 중 탭 수정, PDF 탭 스크롤 부드럽게·이전 쪽 깜박임 제거·휴대폰 쪽 테두리 없음, 재배치 보기 바로가기(하단 "글자 맞춤" 버튼, 확대 시 제안, 그림 PDF는 원본으로). 세부는 [NEXT_TASKS.md](NEXT_TASKS.md) 첫 항목.
+- 계획만 추가: 광고 A안(이어 읽기·열린 문서 목록 맨 아래 AdMob 네이티브 광고, 전체 이용가만), PDF 아래쪽 탭 오작동 수정, PDF 넘김·보기 개선 3단계. [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 5.1의 0번, [NEXT_TASKS.md](NEXT_TASKS.md) 첫 항목. 사용자가 "지금 당장 반영하지는 말자"고 해서 구현 전.
+
+## 이전 상태 (2026-11-10)
 
 - 휴대폰 UI: 보기 설정 패널 X 버튼·바깥 탭 닫기, 문서 없는 첫 화면 버전 표시(`#welcomeVersion`), ☰ 메뉴를 아이콘·묶음·스위치·선택 버튼의 하단 시트로 교체(`src/platform/mobile-ui.js`, `web/mobile.css`).
 - 앱 이름 `모두리더`(영어 `Modu Reader`). 현재 0.1.19(versionCode 20): `build/MinsReader_ver0.1.19.aab`(8.6MB, 업로드 키 서명, `npm.cmd run release:aab`). Play Console 업로드 전.

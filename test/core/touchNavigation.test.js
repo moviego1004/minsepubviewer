@@ -55,3 +55,12 @@ test("swiping past the end of a page that scrolls turns the page", async () => {
   assert.equal(sideways(-120, middle), "next", "a page that fits sideways turns with horizontal swipes");
   assert.equal(sideways(-120, { ...middle, right: false }), null);
 });
+
+test("a tap that stops a moving scroll does not turn the page", async () => {
+  const { getTouchNavigation } = await import("../../src/core/touchNavigation.js");
+  const tap = (extra = {}) => getTouchNavigation({ start: { x: 200, y: 650 }, end: { x: 202, y: 651 }, duration: 90, height: 700, ...extra });
+  assert.equal(tap(), "next");
+  assert.equal(tap({ continuous: true }), "next", "a still tap still scrolls one screen in the continuous view");
+  assert.equal(tap({ stoppedScroll: true }), null);
+  assert.equal(tap({ stoppedScroll: true, continuous: true }), null);
+});

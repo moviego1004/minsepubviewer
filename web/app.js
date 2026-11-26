@@ -532,6 +532,10 @@ function getReaderTheme(settings) {
     return { background: "#fff9ea", color: "#2b2925" };
   }
 
+  if (settings.theme === "paper") {
+    return { background: "#ebe7de", color: "#262626" };
+  }
+
   return { background: "#fffdf8", color: "#202327" };
 }
 
@@ -714,6 +718,7 @@ function getReaderCss(settings) {
       max-width: 100% !important;
       cursor: zoom-in !important;
     }
+    ${settings.theme === "paper" ? "img, svg, video, canvas { filter: grayscale(1) !important; }" : ""}
 
     ${textOnlyCss}
   `;
@@ -3314,6 +3319,15 @@ async function openPdfReflow(fileLike) {
   } catch (error) {
     const message = error?.message ? errorText(error) : t("pdf.openFailed");
     logClient("pdf.reflow.rejected", { name, error: formatError(error) });
+    // A PDF of scanned images has no text to fit: open its pages instead of leaving an error screen.
+    if (error?.message === "pdf.reflowNoText" && state.docReader === reader) {
+      state.docReader = null;
+      reader.destroy();
+      state.pdfReflow = false;
+      storage.setItem(PDF_REFLOW_KEY, "false");
+      if (platform.isMobile) showMobileNotice(t("mobile.pdfNoTextFallback"));
+      return openPdfFile(fileLike);
+    }
     if (state.docReader === reader) {
       state.docReader = null;
       reader.destroy();
@@ -3359,6 +3373,43 @@ async function togglePdfReflow() {
   await destroyDocumentReader();
   state.pdfReflow = false;
   await openPdfFile(tab.payload.file);
+}
+
+// A short message above the bottom bar on the phone. With an action it is a button that runs it.
+let mobileNoticeTimer = 0;
+function showMobileNotice(text, action = null) {
+  let notice = document.getElementById("mobileNotice");
+  if (!notice) {
+    notice = document.createElement("button");
+    notice.id = "mobileNotice";
+    notice.type = "button";
+    notice.className = "mobile-notice";
+    notice.addEventListener("click", () => {
+      notice.hidden = true;
+      const run = notice.__action;
+      if (run) void Promise.resolve(run()).catch((error) => window.alert(errorText(error)));
+    });
+    document.body.append(notice);
+  }
+  notice.textContent = text;
+  notice.__action = action;
+  notice.classList.toggle("is-action", Boolean(action));
+  notice.hidden = false;
+  clearTimeout(mobileNoticeTimer);
+  mobileNoticeTimer = setTimeout(() => { notice.hidden = true; }, action ? 6000 : 4000);
+}
+
+// After a two-finger zoom past the screen width, offer the text fitted to the screen (other PDF readers
+// keep this in a separate reading mode too). Only for PDFs with text, once per opened document.
+let pdfFitTextSuggested = null;
+function suggestPdfFitText() {
+  if (!platform.isMobile || state.mode !== "pdf" || !state.pdf?.viewer || state.pdfReflow) return;
+  if (pdfFitTextSuggested === state.pdf) return;
+  const page = state.pdf.viewer.getPageView?.(state.pdf.pageNumber - 1)?.div;
+  if (!page || page.clientWidth < elements.pdfContainer.clientWidth * 1.25) return;
+  if (!page.querySelector(".textLayer span, .textLayer br")) return;
+  pdfFitTextSuggested = state.pdf;
+  showMobileNotice(t("mobile.pdfFitTextHint"), () => togglePdfReflow());
 }
 
 async function toggleDesktopFullscreen() {
@@ -4390,6 +4441,7 @@ function render() {
 
   document.body.classList.toggle("theme-dark", settings.theme === "dark");
   document.body.classList.toggle("theme-sepia", settings.theme === "sepia");
+  document.body.classList.toggle("theme-paper", settings.theme === "paper");
   document.body.classList.toggle("text-only", settings.textOnly);
   document.body.classList.toggle("pdf-mode", state.mode === "pdf");
   document.body.classList.toggle("doc-mode", state.mode === "document");
@@ -4428,6 +4480,15 @@ function renderPageNavigation() {
     mobileUI?.progress(mobileNavigation.label.textContent);
     mobileNavigation.prev.disabled = !active || (markdown ? pagination.atStart : Boolean(state.mode === "pdf" ? state.pdf?.atStart : state.mode === "document" ? state.docReader?.pageState.atStart : getRenditionLocation()?.atStart));
     mobileNavigation.next.disabled = !active || (markdown ? pagination.atEnd : Boolean(state.mode === "pdf" ? state.pdf?.atEnd : state.mode === "document" ? state.docReader?.pageState.atEnd : getRenditionLocation()?.atEnd));
+    const pdfTab = getActiveTab()?.kind === "pdf";
+    mobileNavigation.view.hidden = !pdfTab;
+    if (pdfTab) {
+      const key = state.pdfReflow ? "mobile.pdfOriginal" : "mobile.pdfFitText";
+      if (mobileNavigation.view.dataset.label !== `${getLocale()}:${key}`) {
+        mobileNavigation.view.dataset.label = `${getLocale()}:${key}`;
+        mobileNavigation.view.textContent = t(key);
+      }
+    }
     const bookmarked = hasBookmarkAtCurrentLocation();
     mobileNavigation.mark.classList.toggle("is-active", bookmarked);
     mobileNavigation.mark.setAttribute("aria-pressed", String(bookmarked));
@@ -5035,7 +5096,7 @@ render();
 if (platform.isMobile) {
   mobileNavigation = createMobileNavigation({ app: elements.app,
     previous: () => turnMobilePage("previous"), next: () => turnMobilePage("next"),
-    bookmark: () => elements.bookmarkButton.click() });
+    bookmark: () => elements.bookmarkButton.click(), view: () => togglePdfReflow() });
   installMobileTouch(elements.reader);
   installMobileTouch(elements.markdownWorkspace);
   // PDF pages are rescaled by PDF.js while the fingers move (sharp redraw shortly after).
@@ -5050,7 +5111,7 @@ if (platform.isMobile) {
         pdfPinchRatio = ratio;
         state.pdf?.pinchZoom(factor, center);
       },
-      end: () => renderPdfControls()
+      end: () => { renderPdfControls(); suggestPdfFitText(); }
     },
     viewport: elements.pdfContainer,
     enabled: () => state.mode === "pdf" && Boolean(state.pdf),

@@ -418,3 +418,47 @@
 - 미검증: 실기기 홈 화면 표시, AAB 빌드, PC 설치본. 상표·동일 이름 앱은 웹 검색만 했고 Play 스토어·키프리스 직접 조회 안 함.
 - 에뮬레이터(같은 날): `MinsExercise_API_35`(API 35, 이 PC에 Pixel_7 없음)를 `-no-snapshot-save`로 띄우고 `adb install -r`로 디버그 APK 설치·실행 성공, ☰ 메뉴와 첫 화면 버전 표시를 캡처로 확인(영어 시스템 언어). 나머지 조작은 사용자가 확인 중.
 - 배포 빌드(같은 날, 사용자 요청 "빌드해주고 커밋, 푸시해줘"): `npm.cmd run release:aab` 성공 → `build/MinsReader_ver0.1.19.aab`(8.6MB, versionCode 20). AAB 안 `base/resources.pb`에 `모두리더`·`Modu Reader` 있고 `Mins Reader` 없음, `base/assets/public/web/mobile.js`에 새 메뉴 코드와 0.1.19 포함, `META-INF/UPLOAD.RSA` 서명 확인. 빌드 뒤 `npm.cmd test` 185개 통과. Play Console 업로드와 실기기 확인은 안 함.
+## 수익화 방향·PDF 조작 개선 계획 (2026-11-26)
+
+- 사용자 요청: Play 프로덕션 등록 뒤 "Play를 통한 수익 창출" 논의 → 광고 A안과 전체 이용가 광고만 결정, PDF 아래쪽 탭이 스크롤할 수 있는데도 다음 쪽으로 넘어가는 문제와 광고를 개발 계획에 넣기(지금 반영하지 않음), PDF 넘김·보기가 부자연스러운 점의 개선 계획.
+- 변경 파일(문서만): `doc/DEVELOPMENT_PLAN.md`(5.1의 0-1·0-2·0-3, 2.3 표, 5.3의 11번, 6장 결정 2줄), `doc/NEXT_TASKS.md`(첫 항목), `doc/HANDOFF.md`(최신 상태).
+- 결정 이유: 유료 결제는 사용자가 원하지 않음. "광고 봐주기"(보상형)는 AdMob 정책이 응원 유도 문구를 금지, 광고만 모은 화면·광고로만 이어지는 메뉴도 금지. 첫 화면 광고는 다른 앱에서 바로 열어 보는 사용자에게 불편. 목록 맨 아래 네이티브 광고가 스트레스가 가장 적음(수익도 가장 적음).
+- 코드 확인(읽기만): `src/core/touchNavigation.js`의 `getTouchNavigation`은 아래 1/3의 짧은 탭을 항상 "next"로 판정, `src/platform/touch-reader.js`는 최근 스크롤 시각을 쪽 끝 밀기(`edgeReady`)에만 쓰고 탭 판정에는 쓰지 않음, `web/pdf-reader.js`의 `step()`은 현재 쪽 경계만 보고 끝이 보이면 `nextPage()`로 이동, `previous({toBottom})`은 쪽을 바꾼 뒤 다음 프레임에 맨 아래로 스크롤.
+- 검증: 문서만 바꿈. 링크(`DEVELOPMENT_PLAN.md`↔`NEXT_TASKS.md`) 확인. 빌드·시험·커밋 안 함.
+- 미검증: 아래쪽 탭 문제의 실기기 재현(어떤 보기·배율에서 나는지), WebView 위 네이티브 광고 뷰 겹쳐 그리기 가능 여부.
+- 같은 날 추가(문서만): 0-2에 PDF 재배치 보기 찾기 쉽게(확대 시 전환 버튼, 하단 전환 버튼·문서별 기억, 그림 PDF 안내)와 확대 중 흐림 시간 줄이기, 0-4 보기 모드(라이트·다크·눈 편한 모드: 종이색·회색조·애니메이션 끄기, 선택으로 앱 안 밝기·20-20-20 쉬기 알림). 결정 이유: 다른 PDF 뷰어도 글자 맞춤은 별도 읽기 모드로 제공. 앱은 기기의 파란빛을 완전히 차단할 수 없고, 미국 안과학회는 화면 파란빛의 눈 손상 근거가 없다고 보므로 효과 주장 문구를 쓰지 않음.
+
+## 눈 편한 모드·PDF 탭과 넘김 개선·재배치 바로가기 (2026-11-26)
+
+- 사용자 요청: "4개로 하자(라이트·세피아·다크·눈 편한 모드). 그리고 지금부터 개발 시작해줄 수 있니? 결과를 빨리 보고 싶다..". 광고는 AdMob 계정과 기술 검토가 먼저라 제외.
+- 작업 방식: 이 PC에서 명령을 실행할 수 없어 Claude 작업 공간에 GitHub `master`(e79d18f)를 받아 수정·시험하고, 바뀐 파일만 PC 폴더에 덮어씀(PC 원본과 HEAD가 줄바꿈만 다르고 내용이 같음을 확인, 파일별 CRLF/LF 유지).
+- 변경 파일: `src/core/settings.js`(THEMES에 `paper`), `src/locales/{ko,en}.js`(`theme.paper`, `mobile.pdfFitText`·`pdfOriginal`·`pdfFitTextHint`·`pdfNoTextFallback`), `web/index.html`(테마 선택 항목), `web/styles.css`(`body.theme-paper` 색 변수·그림 회색조·PDF 캔버스 필터·애니메이션 끄기), `web/mobile.css`(배지 무채색, `.mobile-notice`, 하단 전환 버튼), `web/app.js`(EPUB 종이색·그림 회색조, `theme-paper` 클래스, 하단 전환 버튼 표시·문구, `showMobileNotice`, `suggestPdfFitText`, 그림 PDF 재배치 실패 시 원본으로), `web/document-reader.js`(`paper` 색·회색조), `web/pdf-reader.js`(`paper` 쪽 색, 휴대폰 `removePageBorders`, `#scrollTo` 부드러운 스크롤, 연속 보기 `step()`은 화면 단위 스크롤만, `previous({toBottom})` 동기 이동, 확대 다시 그리기 200ms), `src/core/touchNavigation.js`(`stoppedScroll`), `src/platform/touch-reader.js`(연속 스크롤 판정 `scrollStreak`, 앱 자체 스크롤 `ownScrollUntil`, 하단 막대 `view` 버튼), 시험 `test/core/{settings,touchNavigation}.test.js`, `scripts/smoke-reader.cjs`(스크롤이 멈춘 뒤 탭, 하단 "글자 맞춤" 버튼, 관성 스크롤 중 탭은 쪽·위치 그대로, 눈 편한 모드 색·회색조와 `build/mobile-pdf-paper-smoke.png`).
+- 결정 이유: 한 번 바뀐 스크롤(쪽 열기·위치 복원)은 관성이 아니므로 100ms 안에 3번 이상 이어진 스크롤만 관성으로 봄(처음엔 300ms 안 스크롤이면 무시했으나 숨은 시험 창에서 쪽 이동 직후의 늦은 스크롤 이벤트 때문에 정상 탭이 무시됨). PDF 캔버스 회색조만 쓰면 종이색이 회색이 되어 `sepia(0.15)`로 따뜻함 유지. 형광펜 층은 필터 밖이라 색 유지.
+- 검증(Linux 작업 공간, Xvfb + Electron 42): `npm test` 187개 통과, `test:reader` PASS(한 번은 기존에 알려진 epub.js `bounds` 콘솔 오류로 실패 후 재실행 PASS — 수정 전 코드에서도 기록된 간헐 오류), `test:pdf` PASS, `test:documents` PASS, `build/mobile-pdf-paper-smoke.png` 눈으로 확인(종이색 도구 막대·쪽, 하단 "글자 맞춤"). `test:reader`는 `npm run build:mobile` 뒤에 실행해야 함(휴대폰 PDF.js를 `dist/mobile`에서 읽음).
+- 미검증: Windows PC에서 시험 재실행, Android 실기기·에뮬레이터, 실제 관성 스크롤 체감, 부드러운 스크롤 속도, 큰 PDF 성능, 그림 PDF 대체 흐름(시험 파일 없음), 확대 제안 버튼(시험 없음). 버전 올림·AAB 빌드·커밋 안 함.
+
+## 에뮬레이터 실행 스크립트 `emulator.bat` (2026-11-26)
+
+- 사용자 요청: "에뮬레이터에서 보려면 어떤 명령어를 하면 되니? 기존에 스크립트 없으면 에뮬레이터 띄워서 테스트하는 bat 스크립트 만들어줘". 기존에는 `install_app_adb.py`(설치만)·`install-android.js`(USB 휴대폰)뿐이고 에뮬레이터 실행 스크립트는 없었음.
+- 변경: 새 `emulator.bat`(android:sync → `scripts/build-android.js assembleDebug` → 실행 중인 에뮬레이터 찾기/없으면 `emulator -avd` 시작 → `sys.boot_completed` 대기(최대 400초) → `adb install -r -t` → MainActivity 실행), `doc/ANDROID.md` 사용법.
+- 결정: 디버그 APK를 써서 버전 번호를 올리지 않음(`release.cjs android`는 버전을 올림). 서명이 다른 앱은 지우지 않고 안내만. `for /f` 안의 따옴표 경로는 `call`로 감쌈.
+- 검증: Windows가 없는 작업 공간이라 실행하지 못함. 줄바꿈 CRLF·ASCII만 확인. 미검증: 실제 Windows 실행, AVD 자동 선택, 부팅 대기.
+
+## 에뮬레이터에서 PDF 원본 쪽이 비어 보임 (2026-11-26)
+
+- 증상(사용자 보고): 이 PC 에뮬레이터에서 PDF를 열면 쪽 내용이 안 보임. 테마 무관(밝게 포함), "글자 맞춤"(재배치)은 보임, 수정 전 0.1.19도 같음, 그래픽 `swiftshader_indirect`·`host -feature -Vulkan` 모두 같음. logcat에는 `pdf.file.opened`까지 오류 없음.
+- 추정 원인: PDF.js 6.3 `legacy/web/pdf_viewer.css`도 CSS 중첩 규칙(`.canvasWrapper { canvas { width:100%; height:100% } }`)을 씀. Chrome 120 미만 WebView는 이를 무시해 캔버스가 실제 화소 크기로 그려지고 쪽의 빈 왼쪽 위만 보일 수 있음. 에뮬레이터 WebView 판은 아직 확인 안 함.
+- 변경: `scripts/build-mobile.js`가 `pdf_viewer.css`를 그대로 복사하지 않고 esbuild `transform`(`target: chrome80`)으로 중첩 규칙을 풀어서 씀(`light-dark()`는 그대로 남음 — 대화상자 색 등에만 영향). `emulator.bat`에 `--restart`, `--gpu host|angle|software|auto`(기본 host = `-gpu host -feature -Vulkan`), 항상 콜드 부팅, 서명이 다른 앱은 에뮬레이터에서만 Y/N으로 지우고 다시 설치.
+- 검증(작업 공간): 출력 CSS의 중괄호 깊이 2(@media만), `.pdfViewer .canvasWrapper canvas` 평면 규칙 확인, `test:reader` PASS, `npm test` 187개 통과. 미검증: 에뮬레이터에서 실제로 보이는지(사용자 확인 대기).
+- 같은 날 이어서: 에뮬레이터 WebView는 124.0.6367.219(중첩 규칙은 120부터 지원 → 위 추정은 원인이 아님). PDF.js는 쪽 크기를 CSS `round()`(Chrome 125+)로 지정함(`setLayerDimensions`) → 후보. `web/pdf-reader.js`에 휴대폰 진단 로그 추가: 첫 쪽 그리기 뒤 또는 4초 안에 그리지 못하면 `pdf.render {...}`(상태, renderingState, 배율, 쪽·캔버스 크기, round() 지원, WebView 판)를 콘솔에 한 줄. 원인 확인 뒤 지울 것.
+- 전달 문제: PC 폴더로 보낸 파일 몇 개(`web/pdf-reader.js` 진단판, 이 기록, `doc/ANDROID.md`)가 처음에는 이전 내용으로 덮였음(보낸 직후 작업 공간 파일을 다시 읽어 옛 내용이 전달된 것으로 추정). 새 이름으로 다시 보내 해결.
+- 원인 확정(진단 로그): WebView 124에서 `roundSupported:false`, 쪽 상자 `412x0`, 캔버스는 `1080x832`로 정상 그려짐 → PDF.js가 `round()`로 쓴 쪽 크기가 계산 시점에 무효가 되어 auto(높이 0)로 접힘. 수정: `scripts/build-mobile.js`가 휴대폰용 `pdf.min.mjs`의 `setLayerDimensions` 두 곳을 `CSS.supports`로 판별해 round()가 없으면 `calc()`를 쓰게 바꿈(두 곳이 아니면 빌드 실패로 알림 — PDF.js 판올림 때 확인). 앞의 CSS 중첩 풀기는 원인이 아니었지만 오래된 WebView에 해가 없어 유지.
+- 시험: `scripts/smoke-reader.cjs`에 PDF 쪽·캔버스 높이 검사, `READER_NO_CSS_ROUND=1`이면 round()가 없는 WebView처럼 동작(CSS.supports가 false, 인라인 스타일에 round(가 있으면 auto로 접힘). 수정 전 PDF.js + 이 모드 → 쪽 높이 검사 시간 초과(에뮬레이터 증상 재현), 수정 후 → PASS. 일반 모드도 PASS(재실행 중 기존 간헐 실패 2종 — epub.js bounds, DOCX 두 손가락 확대 시간 초과 — 각 1번).
+- 남은 일: 에뮬레이터에서 실제로 보이는지 사용자 확인, 확인 뒤 `web/pdf-reader.js`의 진단 로그(`#reportRender`) 제거.
+
+## 기본 연속 스크롤·커밋 (2026-11-26)
+
+- 사용자 확인: round() 대체 뒤 에뮬레이터에서 PDF "잘 보인다". 요청: 문서는 항상 연속 스크롤이 기본, 커밋·푸시, AAB 배포 방법.
+- 변경: `src/core/settings.js` 기본 `viewMode` = `continuous`(기록이 없는 문서와 잘못된 값의 대체값. 저장된 책 설정은 그대로), `test/core/settings.test.js`, `scripts/smoke-reader.cjs`(새 문서가 연속 스크롤로 열리는지 확인한 뒤 쪽 보기 검사 전에 쪽 보기로 전환), `web/pdf-reader.js` 진단 로그 제거.
+- 검증: `npm test` 187개, `test:reader`(일반·`READER_NO_CSS_ROUND=1`), `test:pdf`, `test:documents` PASS.
+- 커밋 방식: 이 세션은 PC 셸이 없어 PC 파일(줄바꿈만 LF로)을 GitHub에서 받은 작업 공간 저장소에 옮겨 커밋·푸시. 버전 번호는 그대로(0.1.19); AAB는 사용자가 `build_aab.bat`로 만듦.

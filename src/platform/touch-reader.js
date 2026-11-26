@@ -2,6 +2,8 @@ import { setAttributeText, setText } from "../../web/i18n.js";
 import { getEdgeSwipe, getScrollEdges, getTouchNavigation, isCenterTap } from "../core/touchNavigation.js";
 
 const DOUBLE_TAP_MS = 350;
+// A touch this soon after a scroll event lands on content that is still moving.
+const SCROLL_SETTLE_MS = 300;
 const DOUBLE_TAP_DISTANCE = 40;
 
 export function installReaderTouch(target, { viewport, frame = null, enabled, paginated = () => true, navigate, center = () => {}, pinch: zoom = null, scrollElement = null, edgePaging = () => false, onError = console.error }) {
@@ -10,8 +12,15 @@ export function installReaderTouch(target, { viewport, frame = null, enabled, pa
   // The swipe counts only if the page was still and did not move during it, so a scroll that merely
   // reaches the end never turns the page by itself.
   let lastScrollAt = -Infinity;
+  // Scroll events in a row (each within 100ms of the last): a fling or drag still moving the content.
+  // A single jump (a page opened, a position restored) is not one.
+  let scrollStreak = 0;
+  // Taps scroll the page themselves (PdfReader.step, smoothly); that scroll must not count as a fling.
+  let ownScrollUntil = -Infinity;
   scrollElement?.addEventListener("scroll", () => {
-    lastScrollAt = performance.now();
+    const now = performance.now();
+    scrollStreak = now - lastScrollAt < 100 ? scrollStreak + 1 : 1;
+    lastScrollAt = now;
     if (gesture) gesture.scrolled = true;
   }, { passive: true });
   // zoom: { begin(center), move(ratio, center), end(ratio) } receives the two-finger gesture as it happens;
@@ -52,7 +61,11 @@ export function installReaderTouch(target, { viewport, frame = null, enabled, pa
     lastCenterTap = { ...at, time: now };
     return false;
   };
-  const go = (direction) => { if (direction) void Promise.resolve(navigate(direction)).catch(onError); };
+  const go = (direction) => {
+    if (!direction) return;
+    ownScrollUntil = performance.now() + 700;
+    void Promise.resolve(navigate(direction)).catch(onError);
+  };
   target.addEventListener("touchstart", (event) => {
     if (enabled() && zoom && event.touches.length === 2) {
       gesture = null;
@@ -65,8 +78,9 @@ export function installReaderTouch(target, { viewport, frame = null, enabled, pa
     if (pinch) return;
     const now = performance.now();
     const edgeReady = Boolean(scrollElement) && edgePaging() && now - lastScrollAt > 150;
+    const stoppedScroll = Boolean(scrollElement) && scrollStreak >= 3 && now - lastScrollAt < SCROLL_SETTLE_MS && now > ownScrollUntil;
     gesture = enabled() && event.touches.length === 1 && !selected() && !interactive(event.target)
-      ? { start: point(event.touches[0]), time: now, edgeReady, scrolled: false } : null;
+      ? { start: point(event.touches[0]), time: now, edgeReady, scrolled: false, stoppedScroll } : null;
   }, { passive: false });
   target.addEventListener("touchmove", (event) => {
     if (pinch) {
@@ -111,7 +125,7 @@ export function installReaderTouch(target, { viewport, frame = null, enabled, pa
   }, true);
 }
 
-export function createMobileNavigation({ app, previous, next, bookmark }) {
+export function createMobileNavigation({ app, previous, next, bookmark, view = () => {} }) {
   const bar = document.createElement("nav");
   bar.className = "mobile-reader-navigation";
   setAttributeText(bar, "aria-label", "mobile.pageNavigation");
@@ -129,7 +143,10 @@ export function createMobileNavigation({ app, previous, next, bookmark }) {
   const prev = button("mobilePrevButton", "mobile.previous", previous);
   const mark = button("mobileBookmarkButton", "mobile.bookmark", bookmark);
   const following = button("mobileNextButton", "mobile.next", next);
-  bar.append(prev, label, mark, following);
+  // PDF only: switches between the original pages and the text fitted to the screen (reflow).
+  const viewSwitch = button("mobileViewButton", "mobile.pdfFitText", view);
+  viewSwitch.hidden = true;
+  bar.append(prev, label, viewSwitch, mark, following);
   app.append(bar);
-  return { bar, label, prev, mark, next: following };
+  return { bar, label, prev, mark, next: following, view: viewSwitch };
 }

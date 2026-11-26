@@ -10,7 +10,7 @@ test("default reading settings are valid", () => {
   assert.equal(DEFAULT_READING_SETTINGS.fontFamily, "original");
   assert.equal(DEFAULT_READING_SETTINGS.fontSize, 18);
   assert.equal(DEFAULT_READING_SETTINGS.theme, "light");
-  assert.equal(DEFAULT_READING_SETTINGS.viewMode, "paginated");
+  assert.equal(DEFAULT_READING_SETTINGS.viewMode, "continuous");
   assert.equal(DEFAULT_READING_SETTINGS.textOnly, false);
 });
 
@@ -45,7 +45,7 @@ test("invalid enum and empty font values fall back to defaults", () => {
 
   assert.equal(settings.fontFamily, "original");
   assert.equal(settings.theme, "light");
-  assert.equal(settings.viewMode, "paginated");
+  assert.equal(settings.viewMode, "continuous");
 });
 
 test("view mode accepts paginated and continuous values", () => {
@@ -70,3 +70,7 @@ test("mergeReadingSettings applies a patch over current settings", () => {
   assert.equal(settings.textOnly, true);
 });
 
+
+test("the eye-comfort paper theme is kept", () => {
+  assert.equal(normalizeReadingSettings({ theme: "paper" }).theme, "paper");
+});

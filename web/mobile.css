@@ -61,6 +61,7 @@
 .mobile-document-kind.kind-pdf { background: #c0392b; }
 .mobile-document-kind.kind-markdown { background: #4b5563; }
 .mobile-document-kind.kind-document { background: #1c5d99; }
+.theme-paper .mobile-document-kind { background: #4a4844; }
 .mobile-document-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-menu-empty { margin: 8px 0; color: var(--muted); }
 .mobile-hint { position: fixed; z-index: 1000; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 86vw; box-sizing: border-box; padding: 10px 16px; border-radius: 20px; background: #222d; color: #fff; font-size: 13px; text-align: center; pointer-events: none; }
@@ -111,3 +112,9 @@
   .platform-android .markdown-workspace { padding: 0; }
   .platform-android .markdown-viewer { padding: 16px; }
 }
+/* Short notices above the bottom bar (PDF "fit text" suggestion, image-PDF fallback). */
+.mobile-notice { position: fixed; z-index: 1000; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 86vw; min-height: 44px; box-sizing: border-box; padding: 10px 18px; border: 0; border-radius: 22px; background: #222e; color: #fff; font-size: 14px; text-align: center; pointer-events: none; }
+.mobile-notice.is-action { pointer-events: auto; background: var(--accent); color: #fff; box-shadow: 0 4px 16px #0004; }
+.mobile-notice[hidden] { display: none; }
+.mobile-reader-navigation #mobileViewButton { padding: 0 8px; white-space: nowrap; }
+.mobile-reader-navigation #mobileViewButton[hidden] { display: none; }

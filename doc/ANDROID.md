@@ -126,6 +126,27 @@ npm.cmd run android:install
 서명이 다른 기존 앱이 있으면 설치가 실패할 수 있으며, 스크립트는 기존 앱을 자동 삭제하지 않습니다.
 Windows에서 USB 기기가 인식되지 않으면 해당 휴대폰 제조사의 USB 드라이버가 추가로 필요할 수 있습니다.
 
+### 에뮬레이터에서 바로 보기: `emulator.bat` (2026-11-26)
+
+저장소 맨 위 `emulator.bat`이 디버그 APK 빌드(버전 번호 그대로) → 에뮬레이터 실행(이미 켜져 있으면 그대로 사용) → 부팅 대기 → `adb install -r -t`(앱 데이터 유지) → 앱 실행을 한 번에 합니다.
+
+```bat
+emulator.bat                 :: 첫 번째 AVD(또는 MINS_AVD 환경 변수)
+emulator.bat Pixel_7         :: AVD 이름 지정
+emulator.bat --no-build      :: 빌드 없이 마지막 디버그 APK만 다시 설치
+emulator.bat --no-build --restart              :: 켜진 에뮬레이터를 끄고 다시 켬(콜드 부팅)
+emulator.bat --no-build --restart --gpu angle  :: 그래픽 방식 바꾸기(host 기본, angle, software, auto)
+```
+
+- AVD가 없으면 Android Studio → Device Manager → Create Virtual Device로 먼저 만듭니다. 목록은 `%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe -list-avds`.
+- 에뮬레이터에 서명이 다른 앱(Play·배포 빌드)이 있으면 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`을 알리고 멈춥니다. 앱을 자동으로 지우지 않습니다.
+- `adb install`이 막히는 PC는 안내대로 `python scripts\install_app_adb.py --tcp --apk android\app\build\outputs\apk\debug\app-debug.apk`.
+- 시험 파일 넣기: `adb -s emulator-5554 push "파일.pdf" /sdcard/Download/` 뒤 앱의 "파일 열기"에서 Download 폴더.
+- 그래픽 기본값 `host`는 `-gpu host -feature -Vulkan`이고 매번 콜드 부팅합니다(`-no-snapshot-load`). 2026-11-26 이 PC(AMD 그래픽)에서 기본 설정은 부팅 후 검은 화면, `-gpu swiftshader_indirect`는 부팅은 되지만 PDF 쪽 캔버스가 비어 보였습니다(수정 전 0.1.19도 같음 → 앱 문제 아님). 어떤 방식이 되는지는 확인 중.
+- 에뮬레이터 TEMP: 이 PC는 netsim이 `C:\Users\Public\Documents\ESTsoft\CreatorTemp`를 찾다 실패합니다(환경 변수는 정상, 이스트소프트 프로그램이 임시 폴더를 가로채는 것으로 추정). 스크립트가 TEMP를 `%LOCALAPPDATA%\Temp`로 정하지만 그래도 메시지가 나오면 그 폴더를 빈 폴더로 만들면 됩니다. 블루투스·와이파이 흉내 기능이라 앱 시험에는 영향 없음.
+- 서명이 다른 앱이 있으면 에뮬레이터에서만 지우고 다시 설치할지 Y/N으로 묻습니다(그 에뮬레이터 안의 읽기 기록은 사라짐).
+- 이 스크립트는 Linux 작업 공간에서 작성했고 Windows에서 아직 실행해 보지 않았습니다(2026-11-26).
+
 ### adb.exe 전송이 막힐 때: `scripts/install_app_adb.py` (2026-11-02)
 
 이 PC에서는 `adb install`/`adb push`가 `connection reset`으로 실패했습니다. 이때는 adb.exe 없이 ADB 프로토콜을 직접 쓰는 스크립트로 설치합니다(YTHelper의 `install_app.py`를 이 앱에 맞게 옮김). 필요: Python 3, `python -m pip install adb-shell==0.4.4`. 다른 adb 서버가 같은 에뮬레이터를 잡고 있으면 먼저 `adb kill-server`.

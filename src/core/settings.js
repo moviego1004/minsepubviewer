@@ -1,4 +1,5 @@
-export const THEMES = Object.freeze(["light", "dark", "sepia"]);
+// "paper" is the eye-comfort theme: warm paper colours, greyscale pictures and no animation (e-ink look).
+export const THEMES = Object.freeze(["light", "dark", "sepia", "paper"]);
 export const VIEW_MODES = Object.freeze(["paginated", "continuous"]);
 export const FONT_FAMILIES = Object.freeze([
   "original",
@@ -17,7 +18,8 @@ export const DEFAULT_READING_SETTINGS = Object.freeze({
   lineHeight: 1.6,
   margin: 24,
   theme: "light",
-  viewMode: "paginated",
+  // Documents open in continuous scrolling unless the reader chose page mode for that book.
+  viewMode: "continuous",
   zoom: 1,
   textOnly: false,
   hideCoverInTextOnly: false,

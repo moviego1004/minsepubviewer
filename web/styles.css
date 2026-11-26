@@ -1277,6 +1277,43 @@ body.theme-sepia {
   --reader-text: #2b2925;
 }
 
+/* Eye comfort (e-ink look): no pure white or black, no colour accents, pictures in grey, no animation. */
+body.theme-paper {
+  --bg: #dedad1;
+  --surface: #ebe7de;
+  --surface-muted: #e3dfd5;
+  --text: #262626;
+  --muted: #55534e;
+  --line: #c4bfb3;
+  --accent: #3f3f3f;
+  --accent-soft: #d5d1c7;
+  --reader-bg: #ebe7de;
+  --reader-text: #262626;
+}
+
+body.theme-paper .reader img,
+body.theme-paper .markdown-workspace img {
+  filter: grayscale(1);
+}
+
+/* PDF pages are drawn on paper by PDF.js page colours; the canvas filter greys their pictures and keeps
+   a little warmth so the page stays paper-coloured rather than neutral grey. */
+body.theme-paper .pdfViewer .page canvas {
+  filter: grayscale(1) sepia(0.15);
+}
+
+body.theme-paper .pdfViewer .page {
+  box-shadow: none;
+}
+
+body.theme-paper *,
+body.theme-paper *::before,
+body.theme-paper *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
 body.text-only .sample-image {
   display: none;
 }

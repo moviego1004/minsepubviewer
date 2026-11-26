@@ -15,7 +15,8 @@ import { symbolFontRange } from "../src/core/hwpSymbols.js";
 const THEMES = Object.freeze({
   light: { bg: "#fffdf8", fg: "#202327", page: "#e9ecef" },
   sepia: { bg: "#f4ecd8", fg: "#3f3428", page: "#e4d8bd" },
-  dark: { bg: "#1d1f21", fg: "#e3e3e3", page: "#111315" }
+  dark: { bg: "#1d1f21", fg: "#e3e3e3", page: "#111315" },
+  paper: { bg: "#ebe7de", fg: "#262626", page: "#dedad1" }
 });
 
 const BASE_CSS = `
@@ -63,6 +64,10 @@ body.is-layout .hpa { margin: 0 auto 6mm !important; box-shadow: 0 1px 6px rgba(
 body.is-layout.theme-dark { filter: invert(0.9) hue-rotate(180deg); }
 /* Documents with their own colours (styled HWP, DOCX) are drawn light and inverted for the dark theme. */
 body.is-flow.has-own-colors.theme-dark { background: #fffdf8; color: #202327; filter: invert(0.9) hue-rotate(180deg); }
+/* Eye comfort (e-ink look): pictures in grey; page views and documents with their own colours are greyed and dimmed to paper. */
+body.theme-paper img, body.theme-paper svg { filter: grayscale(1); }
+body.is-layout.theme-paper, body.is-flow.has-own-colors.theme-paper { filter: grayscale(1) sepia(0.12) brightness(0.93); }
+body.is-layout.theme-paper img, body.is-flow.has-own-colors.theme-paper img { filter: none; }
 mark.mins-doc-mark { color: inherit; border-radius: 2px; }
 mark.mins-doc-mark.is-yellow { background: rgba(248, 217, 74, 0.55); }
 mark.mins-doc-mark.is-orange { background: rgba(255, 159, 28, 0.45); }
@@ -239,6 +244,7 @@ export class DocumentReader {
     root.style.setProperty("--doc-fg", colors.fg);
     root.style.setProperty("--doc-page", this.layout ? colors.page : colors.bg);
     this.document.body.classList.toggle("theme-dark", this.theme === "dark");
+    this.document.body.classList.toggle("theme-paper", this.theme === "paper");
   }
 
   setZoom(zoom) {

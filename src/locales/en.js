@@ -194,6 +194,7 @@ export default {
   "theme.light": "Light",
   "theme.sepia": "Sepia",
   "theme.dark": "Dark",
+  "theme.paper": "Eye comfort",
 
   "fontStatus.original": "Using the publisher's original font.",
   "fontStatus.system": "Using the system fallback font.",
@@ -345,6 +346,10 @@ export default {
   "mobile.previous": "Prev",
   "mobile.bookmark": "Bookmark",
   "mobile.next": "Next",
+  "mobile.pdfFitText": "Fit text",
+  "mobile.pdfOriginal": "Original",
+  "mobile.pdfFitTextHint": "Fit text to the screen",
+  "mobile.pdfNoTextFallback": "This PDF is made of images, so its text cannot be fitted. Showing the original.",
   "image.title": "Image",
 
   "android.runInApp": "Run this inside the Android app.",

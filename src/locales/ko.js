@@ -194,6 +194,7 @@ export default {
   "theme.light": "밝게",
   "theme.sepia": "세피아",
   "theme.dark": "어둡게",
+  "theme.paper": "눈 편한 모드",
 
   "fontStatus.original": "출판사 원본 글꼴을 사용합니다.",
   "fontStatus.system": "시스템 기본 글꼴을 사용합니다.",
@@ -345,6 +346,10 @@ export default {
   "mobile.previous": "이전",
   "mobile.bookmark": "책갈피",
   "mobile.next": "다음",
+  "mobile.pdfFitText": "글자 맞춤",
+  "mobile.pdfOriginal": "원본",
+  "mobile.pdfFitTextHint": "글자를 화면에 맞춰 보기",
+  "mobile.pdfNoTextFallback": "그림으로 된 PDF라 글자를 맞출 수 없어 원본으로 보여 드려요.",
   "image.title": "이미지",
 
   "android.runInApp": "Android 앱에서 실행해 주세요.",

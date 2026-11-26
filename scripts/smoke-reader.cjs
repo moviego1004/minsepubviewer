@@ -41,6 +41,9 @@ app.whenReady().then(async () => {
     if (!localStorage.getItem("minsepubviewer.language")) localStorage.setItem("minsepubviewer.language", "ko");
     // PDF.js comes from the mobile build output, as on Android (run npm run build:mobile first).
     window.MINS_PDFJS_BASE = '/dist/mobile/vendor/pdfjs/';
+    // READER_NO_CSS_ROUND=1 acts like a WebView before Chrome 125 for the PDF page size: CSS round() is not
+    // supported and a size written with it ends up as auto (the page box then collapses to 0 height).
+    ${process.env.READER_NO_CSS_ROUND ? "const cssSupports = CSS.supports.bind(CSS); CSS.supports = (...args) => String(args.join(' ')).includes('round(') ? false : cssSupports(...args); const collapseRound = () => { const sheet = window.document.createElement('style'); sheet.textContent = '[style*=\\'round(\\'] { width: auto !important; height: auto !important; }'; window.document.head.append(sheet); }; if (window.document.head) collapseRound(); else addEventListener('DOMContentLoaded', collapseRound);" : ""}
     window.MINS_DOCX_PREVIEW_URL = '/dist/mobile/vendor/docx-preview/docx-preview.min.js';
     window.MINS_MAMMOTH_URL = '/dist/mobile/vendor/mammoth/mammoth.browser.min.js';
     window.MINS_PAKO_URL = '/dist/mobile/vendor/pako/pako_inflate.min.js';
@@ -222,6 +225,13 @@ app.whenReady().then(async () => {
   await run("document.querySelector('#openBookButton').click()");
   const epubLocation = "JSON.parse(localStorage.getItem('minsepubviewer.library')).books.find(book => book.filePath === '/app/documents/test.epub')?.lastLocation";
   await waitFor(`(${epubLocation} || '').startsWith('epubcfi(')`);
+  // New documents open in continuous scrolling; the page-mode checks below switch this book (and the
+  // documents opened after it, which take its settings) to page mode first.
+  assert.equal(await run("document.querySelector('#continuousModeButton').getAttribute('aria-pressed')"), "true", "Documents open in continuous scrolling by default");
+  await run("document.querySelector('#paginatedModeButton').click()");
+  await waitFor("document.querySelector('#paginatedModeButton').getAttribute('aria-pressed') === 'true'");
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  await waitFor(`(${epubLocation} || '').startsWith('epubcfi(')`);
   const firstLocation = await run(epubLocation);
   const controls = await run("(()=>{const r = document.querySelector('#mobileNextButton').getBoundingClientRect(); return { x:r.x+r.width/2, y:r.y+r.height/2, visible:r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth };})()");
   assert.ok(controls.visible, "Mobile page buttons must be inside the visible viewport");
@@ -385,6 +395,14 @@ app.whenReady().then(async () => {
   assert.ok(await run("document.querySelector('.document-tab.is-active').textContent.includes('shared.md')"), 'Incoming document takes priority after session restoration');
   await run("window.__nextOpenKind = 'pdf'; document.querySelector('#mobileOpenFile').click()");
   await waitFor("document.body.classList.contains('pdf-mode') && document.querySelector('#mobilePageLabel').textContent === '1 / 3' && document.querySelector('#pdfViewer .page canvas')");
+  // The page box has a height (PDF.js sizes it with CSS round(), or calc() where round() is missing).
+  await waitFor("document.querySelector('#pdfViewer .page').getBoundingClientRect().height > 100 && document.querySelector('#pdfViewer .page canvas').getBoundingClientRect().height > 100");
+  // The checks below are written for page mode (new documents open in continuous scrolling).
+  if (await run("document.querySelector('#paginatedModeButton').getAttribute('aria-pressed') !== 'true'")) {
+    await run("document.querySelector('#paginatedModeButton').click()");
+    await waitFor("document.querySelector('#paginatedModeButton').getAttribute('aria-pressed') === 'true' && document.querySelector('#mobilePageLabel').textContent === '1 / 3'");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
   const pdfBox = await run("(() => { const r = document.querySelector('#pdfContainer').getBoundingClientRect(); return { x: r.left + r.width / 2, top: r.top + r.height * 0.15, bottom: r.top + r.height * 0.85 }; })()");
   await touch({ x: pdfBox.x, y: pdfBox.bottom });
   await waitFor("document.querySelector('#mobilePageLabel').textContent === '2 / 3'");
@@ -394,6 +412,9 @@ app.whenReady().then(async () => {
   // A zoomed page is taller than the screen: a bottom tap scrolls one screen instead of toggling full screen.
   await waitFor("document.querySelector('#pdfContainer').scrollHeight > document.querySelector('#pdfContainer').clientHeight + 50");
   await run("document.querySelector('#pdfContainer').scrollTop = 0");
+  // A tap right after a scroll only stops it (fling), so let the scroll settle first.
+  await run("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+  await new Promise((resolve) => setTimeout(resolve, 400));
   await touch({ x: pdfBox.x, y: pdfBox.bottom });
   await waitFor("document.querySelector('#pdfContainer').scrollTop > 30");
   assert.ok(await run("!document.body.classList.contains('mobile-fullscreen') && document.querySelector('#mobilePageLabel').textContent === '2 / 3'"), "Bottom tap on a zoomed PDF page scrolls within the page");
@@ -402,6 +423,26 @@ app.whenReady().then(async () => {
   await waitFor("document.querySelector('#mobilePageLabel').textContent === '3 / 3'");
   await touch({ x: pdfBox.x, y: pdfBox.top });
   await waitFor("document.querySelector('#mobilePageLabel').textContent === '2 / 3'");
+  // The bottom bar offers the text fitted to the screen for PDFs.
+  assert.ok(await run("!document.querySelector('#mobileViewButton').hidden && document.querySelector('#mobileViewButton').textContent === '글자 맞춤'"), "PDF shows the fit-text switch in the bottom bar");
+  // A tap that lands while the page is still moving (a fling) only stops it and does not turn the page.
+  await run("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  const flingTop = await run("(c => { for (let i = 1; i <= 4; i += 1) { c.scrollTop = i * 4; c.dispatchEvent(new Event('scroll')); } return c.scrollTop; })(document.querySelector('#pdfContainer'))");
+  await touch({ x: pdfBox.x, y: pdfBox.bottom });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.ok(await run(`document.querySelector('#mobilePageLabel').textContent === '2 / 3' && Math.abs(document.querySelector('#pdfContainer').scrollTop - ${flingTop}) < 2`), "A tap during a fling does not page or scroll");
+  // Eye-comfort theme: paper colours, grey page pictures, then back to light.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await run("(t => { t.value = 'paper'; t.dispatchEvent(new Event('change')); })(document.querySelector('#theme'))");
+  await waitFor("document.body.classList.contains('theme-paper') && document.querySelector('#pdfViewer .page canvas')");
+  assert.ok(await run("getComputedStyle(document.querySelector('#pdfViewer .page canvas')).filter.includes('grayscale') && getComputedStyle(document.body).getPropertyValue('--reader-bg').trim() === '#ebe7de'"), "Eye-comfort theme greys the PDF page and uses paper colours");
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  await run("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+  await fs.writeFile(path.join(root, "build/mobile-pdf-paper-smoke.png"), (await win.webContents.capturePage()).toPNG());
+  await run("(t => { t.value = 'light'; t.dispatchEvent(new Event('change')); })(document.querySelector('#theme'))");
+  await waitFor("!document.body.classList.contains('theme-paper') && document.querySelector('#pdfViewer .page canvas')");
+  await new Promise((resolve) => setTimeout(resolve, 400));
   // Scrolling: a swipe in the middle of a tall page only scrolls; pushing past its end turns the page.
   const swipeUp = () => touch({ x: pdfBox.x, y: pdfBox.bottom }, { x: pdfBox.x, y: pdfBox.top });
   const swipeDown = () => touch({ x: pdfBox.x, y: pdfBox.top }, { x: pdfBox.x, y: pdfBox.bottom });
