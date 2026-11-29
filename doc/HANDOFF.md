@@ -75,7 +75,15 @@ npm.cmd run android:install
 - 앱 내부 책/주석/읽기 기록과 Codex 채팅은 이 저장소 문서 동기화와 별개다. 앱 데이터의 PC 간 자동 동기화는 구현되지 않았다.
 - 테스트 화면 캡처는 과거 UI 참고 자료이며 현재 버전의 실기기 검증 증거로 간주하지 않는다.
 
-## 최신 상태 (2026-11-26)
+## 최신 상태 (2026-11-29)
+
+- 광고 A안(AdMob 네이티브) 코드 구현, **빌드·실기기 확인 전**. 자세한 내용·다음 단계는 [NEXT_TASKS.md](NEXT_TASKS.md) 첫 항목. 새 파일: `ReaderAdsPlugin.java`, `src/platform/ad-slot.js`, `android/admob.properties`(실제 ID 입력 전에는 release 광고 꺼짐).
+- AdMob 콘솔(2026-11-29): 앱 ID `ca-app-pub-1172694784911004~1067605741`, 네이티브 광고 단위 `ca-app-pub-1172694784911004/8967770352`(이미지만), 앱 수준 광고 등급 G(계정 수준 MA 유지), 유럽 동의 메시지는 "민스스캔 유럽 동의 메시지"에 모두리더를 추가해 함께 씀. 앱 인증은 아직 "확인 안됨"(Play 웹사이트 반영 대기).
+- 웹사이트·개인정보처리방침: GitHub `LuminSoftLab/luminsoftlab.github.io`(GitHub Pages)에 `modureader/privacy.html` 추가, `app-ads.txt`는 민스스캔과 공용. Play 스토어 설정 웹사이트 = `https://luminsoftlab.github.io`(게시됨). 앱 콘텐츠의 개인정보처리방침 URL은 새 주소로 **저장만** 하고 검토 제출 안 함(0.1.21 검토 중이라 광고 버전과 함께 제출 예정).
+- Play: 0.1.21 프로덕션 출시와 스토어 정보 변경이 검토 중(2026-11-29 기준, 관리형 게시 꺼짐 → 승인되면 자동 공개). 광고 버전(0.1.22)은 승인 뒤 올린다.
+- 커밋: 이 세션은 PC 셸이 없어 PC 파일을 작업 공간 저장소로 옮겨 커밋·푸시했다. PC는 `git stash push -u -m before-pull` → `git pull --ff-only origin master` → `git status` 확인 → `git stash drop`으로 맞춘다.
+
+## 이전 상태 (2026-11-26)
 
 - 이날 작업은 커밋·푸시됨(작업 공간에서 커밋). 이 PC의 작업 폴더는 같은 내용이 커밋 안 된 변경으로 남아 있으므로 `git stash push -u -m before-pull` → `git pull --ff-only origin master` → `git status`가 깨끗한지 확인 → `git stash drop`.
 - 새 문서 기본 보기 = 연속 스크롤. 에뮬레이터 실행은 저장소 맨 위 `emulator.bat`([ANDROID.md](ANDROID.md)). 휴대폰 PDF.js는 `scripts/build-mobile.js`가 round() 대체·CSS 중첩 풀기를 적용해 복사.

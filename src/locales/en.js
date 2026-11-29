@@ -158,7 +158,7 @@ export default {
   "about.close": "Close",
   "about.version": "Version {version}",
   "about.privacyHeading": "Privacy",
-  "about.privacy": "This app does not collect personal data. Documents and reading records stay on this device and are never sent to the developer or any server.",
+  "about.privacy": "Documents and reading records stay on this device and are never sent to the developer or any server. The Android app shows Google AdMob ads at the bottom of the Resume and Open documents windows, and Google may process device information such as the advertising ID for those ads. There are no ads while reading.",
   "about.hwpHeading": "HWP documents",
   "about.hwpNotice": "This product was developed with reference to the HWP document file (.hwp) specification published by Hancom Inc.",
   "about.trademark": "\"Hangul\", \"Hancom\" and \"HWP\" are trademarks of Hancom Inc. Modu Reader is not affiliated with Hancom Inc.",
@@ -320,6 +320,8 @@ export default {
   "dialog.saveMarkdown": "Save Markdown file",
 
   "mobile.menu": "Menu",
+  "ads.label": "Ad",
+  "ads.privacyOptions": "Ad privacy settings",
   "mobile.sectionView": "View",
   "mobile.sectionDocument": "Document",
   "mobile.sectionApp": "App",

@@ -14,7 +14,7 @@
 | 권한 | `INTERNET` 하나뿐(Capacitor 기본) | `AndroidManifest.xml`. 저장소 권한(`MANAGE_EXTERNAL_STORAGE` 등) 없이 SAF로 파일을 연다. 권한 심사 대상이 아니다. |
 | 16KB 페이지 크기 | 해당 없음 | APK에 `lib/*.so`가 없다(HWP 해석기도 WebAssembly). |
 | 데이터 수집 | 없음 | 서버로 보내는 것이 없다. 기록은 기기 안에 저장한다. 기록 옮기기는 사용자가 만든 파일로만 한다. |
-| 광고·결제 | 없음 | |
+| 광고·결제 | 광고 있음(2026-11-29, AdMob 네이티브 광고 — 목록 창 맨 아래만, `doc/store/play-listing.md` 앱 콘텐츠·데이터 보안 갱신). 결제 없음 | |
 | 앱 ID | `com.minsapps.reader` | 2026-11-03 `com.mins.epubviewer`에서 변경(사용자 요청). 첫 업로드 뒤에는 바꿀 수 없다. |
 
 ## 반드시 할 일 (등록 전)

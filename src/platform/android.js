@@ -5,6 +5,8 @@ import { hydrateMobileFile } from "./mobile-files.js";
 import { errorText, initI18n, setText, t } from "../../web/i18n.js";
 
 const Documents = registerPlugin("ReaderDocuments");
+// Native ad for the list windows (plan 0-3). Missing plugin or no ad = no ad, never an error.
+const Ads = registerPlugin("ReaderAds");
 // PDF.js legacy build copied by scripts/build-mobile.js, for older Android WebViews.
 globalThis.MINS_PDFJS_BASE = "/vendor/pdfjs/";
 globalThis.MINS_DOCX_PREVIEW_URL = "/vendor/docx-preview/docx-preview.min.js";
@@ -119,6 +121,13 @@ ${errorText({ message: event.detail })}` : event.error);
     readSyncFile: (ref) => Documents.readSyncFile({ uri: ref }),
     writeSyncFile: (ref, text) => Documents.writeSyncFile({ uri: ref, text }),
     openImageWindow,
+    ads: {
+      status: () => Ads.status().catch(() => ({ available: false, privacyOptionsRequired: false })),
+      show: (payload) => Ads.show(payload).then(result => Boolean(result?.shown)).catch(() => false),
+      hide: () => Ads.hide().catch(() => {}),
+      showPrivacyOptions: () => Ads.showPrivacyOptions(),
+      onChange: (callback) => { void Ads.addListener("adStateChange", callback).catch(() => {}); }
+    },
     onBackground: (callback) => App.addListener("appStateChange", ({ isActive }) => {
       if (!isActive) void Promise.resolve(callback()).catch(console.error);
     }),

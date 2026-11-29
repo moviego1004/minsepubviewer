@@ -7,6 +7,18 @@ def uploadKeyFile = System.getenv("MINS_UPLOAD_KEY_PROPERTIES") ? file(System.ge
 def uploadKey = new Properties()
 if (uploadKeyFile.exists()) uploadKeyFile.withInputStream { uploadKey.load(it) }
 
+// AdMob (plan 0-3): real IDs live in android/admob.properties. Debug builds always use Google's test
+// IDs (never click real ads while developing). A release build without real IDs keeps ads off.
+def admobFile = rootProject.file("admob.properties")
+def admob = new Properties()
+if (admobFile.exists()) admobFile.withInputStream { admob.load(it) }
+def admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+def admobTestNativeUnit = "ca-app-pub-3940256099942544/2247696110"
+def admobAppId = (admob.getProperty("appId") ?: "").trim()
+def admobNativeUnit = (admob.getProperty("nativeUnitId") ?: "").trim()
+def admobReady = !admobAppId.isEmpty() && !admobNativeUnit.isEmpty()
+if (!admobReady) logger.warn("AdMob IDs are not set in android/admob.properties: release builds will show no ads.")
+
 android {
     namespace = "com.minsapps.reader"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -35,8 +47,16 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: admobTestAppId]
+            resValue "string", "modu_native_ad_unit", admobTestNativeUnit
+            resValue "bool", "modu_ads_enabled", "true"
+        }
         release {
             if (uploadKey.storeFile) signingConfig signingConfigs.release
+            manifestPlaceholders = [admobAppId: admobReady ? admobAppId : admobTestAppId]
+            resValue "string", "modu_native_ad_unit", admobReady ? admobNativeUnit : admobTestNativeUnit
+            resValue "bool", "modu_ads_enabled", admobReady ? "true" : "false"
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -55,6 +75,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "com.google.android.gms:play-services-ads:$playServicesAdsVersion"
+    implementation "com.google.android.ump:user-messaging-platform:$userMessagingPlatformVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

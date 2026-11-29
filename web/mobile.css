@@ -118,3 +118,13 @@
 .mobile-notice[hidden] { display: none; }
 .mobile-reader-navigation #mobileViewButton { padding: 0 8px; white-space: nowrap; }
 .mobile-reader-navigation #mobileViewButton[hidden] { display: none; }
+
+/* Native ad slot at the bottom of the list windows (plan 0-3). The Android plugin draws the ad over it;
+   the list above scrolls on its own so the slot keeps its place. */
+.native-ad-slot { flex: none; height: 96px; margin-top: 16px; }
+.mobile-menu.has-native-ad[open] { display: flex; flex-direction: column; overflow: hidden; }
+.mobile-menu.has-native-ad > .mobile-menu-header { flex: none; }
+.mobile-menu.has-native-ad .mobile-document-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.recent-files-menu.has-native-ad:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+.recent-files-menu.has-native-ad .recent-files-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.recent-files-menu .native-ad-slot { margin-top: 12px; }

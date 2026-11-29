@@ -1,4 +1,5 @@
 import { errorText, setAttributeText, setText, t } from "../../web/i18n.js";
+import { mountNativeAd, removeNativeAd } from "./ad-slot.js";
 
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICON_PATHS = {
@@ -11,6 +12,7 @@ const ICON_PATHS = {
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
   export: 'M12 15V4M8 8l4-4l4 4M5 14v6h14v-6',
   info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01',
+  shield: 'M12 3l7 3v5c0 4.5-3 8.2-7 10c-4-1.8-7-5.5-7-10V6z',
   chevron: 'M9 6l6 6l-6 6'
 };
 const svgIcon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>`;
@@ -31,6 +33,11 @@ export function installMobileUI({ storage, platform, resize, openFile, tabs, act
   const dialog = document.createElement('dialog');
   dialog.className = 'mobile-menu';
   document.body.append(dialog);
+  dialog.addEventListener('close', removeNativeAd);
+  // AdMob asks for a way to change ad consent where the law requires it (EEA, UK...).
+  let adPrivacyRequired = false;
+  const refreshAdPrivacy = () => { void platform.ads?.status().then(status => { adPrivacyRequired = Boolean(status?.privacyOptionsRequired); }); };
+  refreshAdPrivacy();
   // The dialog has padding, so a click targeting it may still be inside the sheet.
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
@@ -140,6 +147,8 @@ export function installMobileUI({ storage, platform, resize, openFile, tabs, act
     requestAnimationFrame(resize);
   }
   function menu() {
+    removeNativeAd();
+    refreshAdPrivacy();
     const view = [
       segment([['mobile.paginated', 'paginatedModeButton'], ['mobile.continuous', 'continuousModeButton']]),
       menuRow('toc', 'mobile.tocBookmarks', () => click('leftPanelToggle'), { chevron: true }),
@@ -169,11 +178,15 @@ export function installMobileUI({ storage, platform, resize, openFile, tabs, act
       header('mobile.menu'),
       section('mobile.sectionView', view),
       section('mobile.sectionDocument', documentItems),
-      section('mobile.sectionApp', [menuRow('info', 'about.open', () => click('aboutButton'), { chevron: true })])
+      section('mobile.sectionApp', [
+        menuRow('info', 'about.open', () => click('aboutButton'), { chevron: true }),
+        ...(adPrivacyRequired ? [menuRow('shield', 'ads.privacyOptions', () => { dialog.close(); return platform.ads.showPrivacyOptions(); })] : [])
+      ])
     );
     dialog.showModal();
   }
   function documents() {
+    removeNativeAd();
     dialog.replaceChildren(header('mobile.documents'));
     const list = document.createElement('ul');
     list.className = 'mobile-document-list';
@@ -205,6 +218,7 @@ export function installMobileUI({ storage, platform, resize, openFile, tabs, act
       dialog.append(empty);
     }
     if (!dialog.open) dialog.showModal();
+    if (tabs().length) void mountNativeAd(platform.ads, dialog, { isOpen: () => dialog.open });
   }
   controls.append(button('mobile.openFile', openFile, 'mobileOpenFile'), button('mobile.resume', () => click('recentFilesButton'), 'mobileRecent'), button('mobile.documents', documents, 'mobileDocuments'), button('mobile.fullscreen', () => full(true), 'mobileFullscreen'), button({ text: '☰' }, menu, 'mobileMenu'));
   toolbar.append(controls);

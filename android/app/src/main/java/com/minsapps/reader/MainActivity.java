@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ReaderDocumentsPlugin.class);
+        registerPlugin(ReaderAdsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

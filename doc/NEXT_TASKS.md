@@ -4,7 +4,27 @@
 
 전체 요구사항·개발 방안·로드맵은 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 5장 "앞으로 할 일"을 기준으로 한다.
 
-## 현재 요청 — 기본 연속 스크롤, 에뮬레이터 PDF 빈 화면 수정, 커밋·푸시 (완료, 2026-11-26)
+## 현재 요청 — 광고 A안(AdMob 네이티브 광고) 구현 (코드 완료, 빌드·실기기 확인 전, 2026-11-29)
+
+- 사용자 요청: "모두리더에도 admob 붙이자". 범위는 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 0-3(A안) 그대로.
+- 구현(후보 ① — 목록 창 아래 고정 칸 위에 네이티브 뷰를 겹쳐 그림):
+  - `android/app/src/main/java/com/minsapps/reader/ReaderAdsPlugin.java`(새 Capacitor 플러그인 `ReaderAds`, `MainActivity`에 등록): Google Mobile Ads SDK 25.4.0 + UMP 4.0.0(`variables.gradle`). `RequestConfiguration.MAX_AD_CONTENT_RATING_G`. 동의(UMP) 갱신 → 앱을 직접 켠 경우에만 동의 창(EEA 등에서만 뜸) → `canRequestAds()`일 때만 SDK 초기화·광고 요청. 다른 앱의 열기·공유(`VIEW`/`SEND`)로 시작했거나 그런 인텐트가 들어오면 그 세션은 광고 없음. 표시한 광고는 목록을 닫으면 60초 간격 이상으로만 새로 요청, 55분 지나면 쓰지 않음, 실패 후 2분 대기. 카드(아이콘·"광고" 표시·제목·설명 2줄·버튼)는 앱 색(`--surface`/`--text`/`--muted`/`--accent`/`--line`)을 받아 그림. AdChoices 오른쪽 위.
+  - `src/platform/ad-slot.js`: 목록 창 맨 아래 96px 빈 칸(`.native-ad-slot`, 위 16px 간격)을 만들고 화면 좌표(CSS px)를 플러그인에 보냄(열림 애니메이션 450ms 동안 따라가고 이후 ResizeObserver·resize). 광고가 없으면(오프라인·실패·동의 없음·외부 열기·창 높이 480px 미만) 칸도 만들지 않음. 창을 닫거나 다시 그리면 숨김.
+  - 붙인 곳: "열린 문서" 시트(`mobile-ui.js`, 문서가 있을 때만), "이어 읽기" 목록(`web/app.js`, 휴대폰은 목록을 `.recent-files-list`로 감싸 따로 스크롤, 최근 파일이 있을 때만). 첫 화면·읽는 화면·☰ 메뉴·PC 앱은 광고 없음.
+  - ☰ 메뉴 "앱"에 "광고 개인정보 설정"(UMP `privacyOptionsRequirementStatus == REQUIRED`일 때만, 한국 사용자에게는 보통 안 보임).
+  - ID: `android/admob.properties`(`appId`, `nativeUnitId`, 비밀 아님·커밋). debug 빌드는 항상 Google 테스트 ID. release 빌드는 두 값이 다 있으면 실제 ID, 없으면 광고 꺼짐(`modu_ads_enabled=false`, Gradle 경고). Manifest `APPLICATION_ID`는 `${admobAppId}` 자리표시자.
+  - 앱 정보 개인정보 문구(`about.privacy` 한/영), `doc/store/privacy-policy.md`, `play-listing.md` 갱신.
+- 검증(이 세션, 작업 공간): `npm test` 187개 PASS(GitHub 0.1.20 저장소 + 이번에 받은 PC 파일 위에서), `node --check` 4개 파일, esbuild로 `android.js` 묶음 생성 OK, Chromium에서 `ad-slot.js` 단독 시험(390×800: 칸이 시트 맨 아래 고정·목록만 스크롤·닫으면 hide 호출). **미검증: Gradle 빌드·Java 컴파일, 실기기/에뮬레이터 광고 표시, 동의 창, 겹친 뷰 위치(상태 막대·전체 화면 전환·회전).**
+- 2026-11-29 추가(사용자 결정): 광고 등급은 앱마다 다르게 — 민스스캔·모두리더 전체 이용가(G), 오픈라이브TV 성인용. AdMob 계정 수준은 MA로 두고 앱 수준에서 G(모두리더 새로 설정, 민스스캔은 이미 G). Play Console 앱 콘텐츠의 개인정보처리방침 URL을 `https://luminsoftlab.github.io/modureader/privacy.html`로 바꿔 저장(검토 제출 안 함). 0.1.21이 검토 중이라 새 버전은 승인 뒤 올리기로 함(검토 중 출시를 바꾸면 다시 검토받음).
+- 다음(사용자):
+  0. 0.1.21 승인 대기. 승인 뒤 Play Console에서 광고 포함·데이터 보안 양식 수정, 저장해 둔 개인정보처리방침 URL과 함께 검토 제출.
+  1. `npm.cmd run android:sync` → Android Studio debug 실행(또는 `emulator.bat`)으로 테스트 광고 확인: "열린 문서"·"이어 읽기" 맨 아래 카드, 닫으면 사라짐, 다른 앱에서 열면 광고 없음.
+  2. AdMob 콘솔: 앱 추가(Play에 게시된 앱 → `com.minsapps.reader`), 네이티브 광고 단위 1개, 차단 관리 → 최대 광고 콘텐츠 등급 **G**·민감 카테고리 차단, 개인정보 보호 및 메시지 → GDPR 메시지 만들기(EEA 사용자용).
+  3. `android/admob.properties`에 앱 ID·광고 단위 ID 입력 → `build_aab.bat`.
+  4. `app-ads.txt`: 개발자 웹사이트 루트에 AdMob이 주는 한 줄 게시(Play 스토어 등록정보의 웹사이트 주소와 같은 도메인).
+  5. Play Console 앱 콘텐츠: 광고 "예", 데이터 보안(기기 ID 등 — 아래 `play-listing.md`), 개인정보처리방침 페이지 갱신 게시 → AAB 업로드.
+
+## 이전 요청 — 기본 연속 스크롤, 에뮬레이터 PDF 빈 화면 수정, 커밋·푸시 (완료, 2026-11-26)
 
 - 사용자 요청: "잘 보인다. 문서는 항상 continuous mode가 디폴트가 되게 해줘. 지금까지 내용 커밋, 푸시해줘. 그리고 이 버전 배포하려면 build.aab 하면 되지?"
 - 완료: `DEFAULT_READING_SETTINGS.viewMode` = `continuous`(새 문서·기록 없는 문서. 이미 쪽 보기로 저장된 책은 그 설정 유지), PDF.js round() 대체(에뮬레이터 WebView 124에서 PDF 쪽이 안 보이던 문제, 사용자 확인 "잘 보인다"), 진단 로그 제거, `emulator.bat`, 문서. 시험: `npm test` 187개, `test:reader`(일반·`READER_NO_CSS_ROUND=1`), `test:pdf`, `test:documents` PASS.

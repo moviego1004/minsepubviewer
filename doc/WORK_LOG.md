@@ -462,3 +462,19 @@
 - 변경: `src/core/settings.js` 기본 `viewMode` = `continuous`(기록이 없는 문서와 잘못된 값의 대체값. 저장된 책 설정은 그대로), `test/core/settings.test.js`, `scripts/smoke-reader.cjs`(새 문서가 연속 스크롤로 열리는지 확인한 뒤 쪽 보기 검사 전에 쪽 보기로 전환), `web/pdf-reader.js` 진단 로그 제거.
 - 검증: `npm test` 187개, `test:reader`(일반·`READER_NO_CSS_ROUND=1`), `test:pdf`, `test:documents` PASS.
 - 커밋 방식: 이 세션은 PC 셸이 없어 PC 파일(줄바꿈만 LF로)을 GitHub에서 받은 작업 공간 저장소에 옮겨 커밋·푸시. 버전 번호는 그대로(0.1.19); AAB는 사용자가 `build_aab.bat`로 만듦.
+
+## 2026-11-29 — 광고 A안(AdMob 네이티브 광고) 구현
+
+- 요청: "모두리더에도 admob 붙이자".
+- 변경 파일: `android/app/src/main/java/com/minsapps/reader/ReaderAdsPlugin.java`(새), `MainActivity.java`(플러그인 등록), `android/app/build.gradle`(debug/release별 AdMob ID·`resValue`·의존성), `android/variables.gradle`(`playServicesAdsVersion` 25.4.0, `userMessagingPlatformVersion` 4.0.0), `AndroidManifest.xml`(APPLICATION_ID 자리표시자, 초기화·로딩 최적화 플래그), `android/admob.properties`(새, 빈 값), `src/platform/ad-slot.js`(새), `src/platform/android.js`(`platform.ads`), `src/platform/mobile-ui.js`("열린 문서" 광고 칸, 광고 개인정보 설정 메뉴), `web/app.js`("이어 읽기" 광고 칸), `web/mobile.css`, `src/locales/ko.js`·`en.js`(`ads.*`, `about.privacy`), `doc/store/privacy-policy.md`, `doc/store/play-listing.md`, `doc/DEVELOPMENT_PLAN.md`, `doc/NEXT_TASKS.md`, `doc/HANDOFF.md`.
+- 결정 이유: 네이티브 광고는 `NativeAdView`로만 그릴 수 있어 HTML 목록 안에 넣을 수 없음 → 계획 후보 ①(목록 창 아래 고정 칸 + 네이티브 뷰 겹치기). 목록은 따로 스크롤해 칸 위치가 바뀌지 않게 함. 커뮤니티 AdMob 플러그인은 네이티브 미지원이라 자체 플러그인. release에서 실제 ID가 없으면 테스트 광고 대신 광고를 끔(테스트 광고가 배포되지 않게). 동의 창은 다른 앱에서 연 문서 위에 뜨지 않게 직접 켠 경우만.
+- 검증: 작업 공간에서 `npm test` 187개 PASS, `node --check`, esbuild 묶음 OK, Chromium에서 `ad-slot.js` 위치·스크롤·숨김 시험 PASS.
+- 미검증: Gradle 빌드·Java 컴파일, 에뮬레이터·실기기 테스트 광고, UMP 동의 창, 상태 막대·회전·전체 화면에서 겹친 뷰 위치, 실제 광고 단위 ID.
+
+## 2026-11-29 — AdMob 콘솔·웹사이트 설정(Chrome), 앱별 광고 등급, 커밋
+
+- 요청: "2번, 3번, 4번 크롬으로 작업해줘. 4번은 github에 민스스캔 세팅한것처럼 해줘", "광고 등급은 앱에 따라서 달리 할거야. 민스스캔과 모두리더는 전체 이용가로, 오픈라이브TV는 성인용", "모두리더의 개인정보처리방침 주소도 바꿔줘", "커밋 푸시해주고 … 작업계획문서에 정리해줘".
+- 한 일(콘솔, 코드 밖): AdMob 앱 추가·네이티브 광고 단위(미디어 이미지만 — 카드에 MediaView가 없음), 앱 수준 광고 등급 G(계정 수준 MA 유지, 민스스캔은 이미 앱 수준 G), 유럽 동의 메시지에 모두리더 추가·게시(모두리더 전용 새 메시지는 게시 버튼이 비활성이라 기존 메시지에 추가), GitHub Pages `modureader/privacy.html`·`index.html` 앱 목록, Play 스토어 웹사이트 `https://luminsoftlab.github.io`(즉시 게시), 앱 콘텐츠 개인정보처리방침 URL 변경 저장(검토 제출 안 함).
+- 변경 파일(저장소): `android/admob.properties`(실제 앱·광고 단위 ID), `doc/DEVELOPMENT_PLAN.md`, `doc/HANDOFF.md`, `doc/NEXT_TASKS.md`, `doc/WORK_LOG.md`. 함께 커밋: 같은 날 광고 A안 코드 전체, 빌드가 올린 버전 파일(`installer.nsi`, `package-lock.json` 0.1.21).
+- 결정 이유: 계정 수준 등급을 G로 바꾸면 오픈라이브TV까지 막히고 AdMob 예상 수익 감소(노출 −34~62%, 수익 −36~69%) 경고 → 앱 수준으로 설정. 검토 중인 0.1.21에 변경을 더 보내면 검토가 늦어질 수 있어 URL 변경은 저장만.
+- 검증: 작업 공간에서 `npm test`(아래 커밋 전 실행 결과), 개인정보처리방침 페이지 열림 확인, AdMob 앱 등급 재확인(G). 미검증: Gradle 빌드·실기기 광고, AdMob 앱 인증.

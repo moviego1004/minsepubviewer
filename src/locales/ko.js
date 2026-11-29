@@ -158,7 +158,7 @@ export default {
   "about.close": "닫기",
   "about.version": "버전 {version}",
   "about.privacyHeading": "개인정보",
-  "about.privacy": "이 앱은 개인정보를 수집하지 않습니다. 문서와 읽기 기록은 기기 안에만 저장되며, 개발자나 다른 서버로 보내지 않습니다.",
+  "about.privacy": "문서와 읽기 기록은 기기 안에만 저장되며, 개발자나 다른 서버로 보내지 않습니다. Android 앱은 '이어 읽기'와 '열린 문서' 창 아래에 Google AdMob 광고를 보여 주며, 광고를 위해 Google이 광고 ID 등 기기 정보를 처리할 수 있습니다. 읽는 화면에는 광고가 없습니다.",
   "about.hwpHeading": "HWP 문서",
   "about.hwpNotice": "본 제품은 한글과컴퓨터의 한/글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.",
   "about.trademark": "\"한글\", \"한/글\", \"HWP\"는 (주)한글과컴퓨터의 상표입니다. 모두리더는 (주)한글과컴퓨터와 관련이 없습니다.",
@@ -320,6 +320,8 @@ export default {
   "dialog.saveMarkdown": "Markdown 파일 저장",
 
   "mobile.menu": "메뉴",
+  "ads.label": "광고",
+  "ads.privacyOptions": "광고 개인정보 설정",
   "mobile.sectionView": "보기",
   "mobile.sectionDocument": "문서",
   "mobile.sectionApp": "앱",

@@ -1,6 +1,7 @@
 import { platform, storage } from "../src/platform/index.js";
 import { installReaderTouch, createMobileNavigation } from "../src/platform/touch-reader.js";
 import { installMobileUI } from "../src/platform/mobile-ui.js";
+import { mountNativeAd, removeNativeAd } from "../src/platform/ad-slot.js";
 import { APP_VERSION } from "../src/core/appVersion.js";
 import { MOBILE_EPUB_MAX_BYTES } from "../src/platform/mobile-files.js";
 import {
@@ -4619,6 +4620,7 @@ elements.fileInput.addEventListener("change", async (event) => {
 });
 
 function closeRecentFilesMenu() {
+  removeNativeAd();
   elements.recentFilesMenu.hidden = true;
   elements.recentFilesButton.setAttribute("aria-expanded", "false");
 }
@@ -4665,7 +4667,7 @@ async function toggleRecentFilesMenu() {
     positionRecentFilesMenu();
     return;
   }
-  elements.recentFilesMenu.replaceChildren(...recent.map((entry) => {
+  const items = recent.map((entry) => {
     const button = document.createElement("button");
     button.className = "recent-file-item";
     button.type = "button";
@@ -4685,8 +4687,18 @@ async function toggleRecentFilesMenu() {
       }
     });
     return button;
-  }));
+  });
+  if (platform.isMobile) {
+    // Phone: the list scrolls by itself so the ad slot below it stays in place (plan 0-3).
+    const list = document.createElement("div");
+    list.className = "recent-files-list";
+    list.append(...items);
+    elements.recentFilesMenu.replaceChildren(list);
+  } else {
+    elements.recentFilesMenu.replaceChildren(...items);
+  }
   positionRecentFilesMenu();
+  if (platform.isMobile) void mountNativeAd(platform.ads, elements.recentFilesMenu, { isOpen: () => !elements.recentFilesMenu.hidden });
 }
 
 elements.recentFilesButton.addEventListener("click", () => void toggleRecentFilesMenu());
