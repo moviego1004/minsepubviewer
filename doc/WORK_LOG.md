@@ -478,3 +478,11 @@
 - 변경 파일(저장소): `android/admob.properties`(실제 앱·광고 단위 ID), `doc/DEVELOPMENT_PLAN.md`, `doc/HANDOFF.md`, `doc/NEXT_TASKS.md`, `doc/WORK_LOG.md`. 함께 커밋: 같은 날 광고 A안 코드 전체, 빌드가 올린 버전 파일(`installer.nsi`, `package-lock.json` 0.1.21).
 - 결정 이유: 계정 수준 등급을 G로 바꾸면 오픈라이브TV까지 막히고 AdMob 예상 수익 감소(노출 −34~62%, 수익 −36~69%) 경고 → 앱 수준으로 설정. 검토 중인 0.1.21에 변경을 더 보내면 검토가 늦어질 수 있어 URL 변경은 저장만.
 - 검증: 작업 공간에서 `npm test`(아래 커밋 전 실행 결과), 개인정보처리방침 페이지 열림 확인, AdMob 앱 등급 재확인(G). 미검증: Gradle 빌드·실기기 광고, AdMob 앱 인증.
+
+## 2026-12-01 — 0.1.22 검토 제출, 영어권 출시·영어 등록정보
+
+- 요청: 0.1.22로 바로 올리기(0.1.21 대체), 영어권 국가 추가, 영어 스토어 설명과 영어 그래픽.
+- 변경 파일: `doc/store/feature-en-1024x500.png`, `doc/store/feature-en-2048x1000.png`, `doc/store/src/feature-en.html`(새), `doc/store/play-listing.md`, `doc/NEXT_TASKS.md`, `doc/HANDOFF.md`, `doc/WORK_LOG.md`, 빌드가 올린 버전 파일(0.1.22: `package.json`, `package-lock.json`, `android/app/build.gradle`, `src/core/appVersion.js`, `installer.nsi`).
+- 결정 이유: 앱 아이콘에는 글자가 없어 영어판 불필요, 글자가 있는 그래픽 이미지만 영어판. 한국어 설명의 "데이터 수집 없음"은 광고 신고와 모순이라 수정(심사 거절 위험). 영어 변형 4개(en-US/GB/AU/CA)를 모두 추가해 각 국가 사용자에게 영어가 보이게 함. AAB가 12.9MB라 브라우저 자동 업로드 한도를 넘어 사용자가 직접 업로드.
+- 검증: AAB 매니페스트 문자열 확인(AD_ID 권한·실제 앱 ID·광고 SDK 구성요소), 그래픽 이미지 렌더 확인, Play 게시 개요에서 "검토 중인 변경사항"으로 이동 확인.
+- 미검증: 실기기 광고, 심사 결과.

@@ -9,7 +9,7 @@ Play Console에 입력할 값을 모았습니다. 작성: 2026-11-03.
 | 앱 이름 (Play 제목, 30자 이내) | 모두리더 - PDF·EPUB·HWP 문서 뷰어 |
 | 앱 안 표시 이름 | 모두리더 (영어: Modu Reader) |
 | 패키지 이름 | `com.minsapps.reader` (첫 업로드 뒤에는 바꿀 수 없음) |
-| 기본 언어 | 한국어(ko-KR) |
+| 기본 언어 | 한국어(ko-KR). 번역: 영어 en-US·en-GB·en-AU·en-CA(2026-12-01 추가, 같은 영어 문구) |
 | 앱/게임 | 앱 |
 | 무료/유료 | 무료 |
 | 카테고리 | 도서/참고자료 |
@@ -53,7 +53,7 @@ Play Console에 입력할 값을 모았습니다. 작성: 2026-11-03.
 | 항목 | 파일 |
 |---|---|
 | 앱 아이콘 512×512 | `doc/store/icon-512.png` |
-| 그래픽 이미지 1024×500 | `doc/store/feature-1024x500.png` |
+| 그래픽 이미지 1024×500 | `doc/store/feature-1024x500.png` (영어 등록정보: `doc/store/feature-en-1024x500.png`, 원본 `src/feature-en.html`, Playwright로 렌더링) |
 | 휴대폰 스크린샷 (2장 이상) | 아직 없음 |
 
 ## 앱 콘텐츠 (Play Console "정책 > 앱 콘텐츠")
@@ -91,3 +91,41 @@ Play Console에 입력할 값을 모았습니다. 작성: 2026-11-03.
 3. 휴대폰 스크린샷 2장 이상.
 4. (2026-11-03 완료) 앱 안 "앱 정보 및 오픈소스 라이선스" 창: 보기 설정 맨 아래, 휴대폰은 ☰ 메뉴. 버전, 개인정보 안내, HWP 출처 문구, 라이선스 전문.
 5. 개인 개발자 계정이면 비공개 테스트(테스터 12명, 14일) 뒤 프로덕션 공개.
+
+## 영어 등록정보 (2026-12-01, en-US·en-GB·en-AU·en-CA 공통)
+
+- 출시 국가(프로덕션): 대한민국, 미국, 영국, 캐나다, 오스트레일리아, 뉴질랜드, 아일랜드.
+- 앱 아이콘은 글자가 없어 언어별로 바꾸지 않음. 그래픽 이미지만 영어판. 휴대폰 스크린샷은 아직 한국어 화면(영어판 스크린샷은 남은 일).
+- 한국어 자세한 설명의 "개인정보수집 전혀 없음/데이터 수집이 없습니다" 문구는 광고·데이터 보안 신고와 맞지 않아 2026-12-01 "■ 개인정보" 문단(기기 안 저장 + 광고 안내)으로 바꿈.
+
+**앱 이름** (30자): Modu Reader: PDF, EPUB, HWP
+
+**간단한 설명** (80자): Read EPUB, PDF, HWP, DOCX and Markdown in one app, with highlights and notes
+
+**자세한 설명**
+
+> Modu Reader opens the many kinds of documents on your phone in one place.
+>
+> ■ Supported formats
+> - EPUB ebooks
+> - PDF
+> - HWP and HWPX documents (with original page view)
+> - DOCX documents
+> - Markdown, with editing
+>
+> ■ Reading
+> - Remembers where you stopped, plus bookmarks, highlights and notes
+> - Search inside documents
+> - Fonts, text size and screen themes
+> - Light, dark and eye-friendly paper modes
+> - Open files straight from other apps with "Open" or "Share"
+>
+> ■ Move your records
+> - Keep reading records in step across devices with a sync file in your cloud folder
+> - Export and import records
+>
+> ■ Privacy
+> - No sign-up. Your documents and reading records stay on your device and are never sent to the developer.
+> - One ad appears at the bottom of the document lists only, never while you read. Google may process device information such as the advertising ID to show ads.
+>
+> This product was developed with reference to Hancom's published HWP document file format. "Hangul" and "HWP" are trademarks of Hancom Inc. Modu Reader is not affiliated with Hancom Inc.
