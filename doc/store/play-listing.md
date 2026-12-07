@@ -129,3 +129,137 @@ Play Console에 입력할 값을 모았습니다. 작성: 2026-11-03.
 > - One ad appears at the bottom of the document lists only, never while you read. Google may process device information such as the advertising ID to show ads.
 >
 > This product was developed with reference to Hancom's published HWP document file format. "Hangul" and "HWP" are trademarks of Hancom Inc. Modu Reader is not affiliated with Hancom Inc.
+
+## 2026-12-07 게시본 (현재) — 한국어·영어·일본어
+
+위 절들은 이전 문구. 2026-12-07에 아래 문구로 바꿔 검토 제출. 이미지는 `doc/store/listing-20261207/{ko,en,ja}/`(스크린샷 `01~05.png` 1080×1920, `feature_graphic.png` 1024×500). 출시 국가 9개: 한국·미국·영국·캐나다·오스트레일리아·뉴질랜드·아일랜드·일본·싱가포르. 앱 화면은 한국어·영어만이라 일본어 설명에 "화면은 영어" 안내를 넣음.
+
+### 한국어 (ko-KR, 기본)
+
+**앱 이름** (28자): 모두리더 - 한글(HWP) 뷰어, PDF, EPUB
+
+**간단한 설명** (55자): 카톡으로 받은 한글(HWP·HWPX) 파일, PDF, 전자책을 앱 하나로. 회원가입 없이 바로 열기
+
+**자세한 설명**
+
+```
+한글(HWP·HWPX) 파일, PDF, EPUB 전자책, 워드(DOCX), Markdown 문서를 앱 하나에서 바로 여세요.
+
+모두리더는 휴대폰에 있는 여러 형식의 문서를 한곳에서 읽는 앱입니다. 카카오톡이나 메일로 받은 한글 파일도 "열기"나 "공유"로 바로 볼 수 있습니다.
+
+■ 이런 분께 맞아요
+• 학교·관공서에서 받은 한글 파일을 폰에서 바로 확인해야 하는 분
+• 스캔한 교재와 전자책을 출퇴근길에 이어 읽고 싶은 분
+• 무거운 오피스 앱 없이 문서를 가볍게 열어 보고 싶은 분
+
+■ 지원 형식
+• EPUB 전자책
+• PDF
+• HWP, HWPX 문서 보기(원본 쪽 보기 지원)
+• DOCX 문서 보기
+• Markdown 읽기와 편집
+
+■ 읽기 기능
+• 읽던 위치 자동 저장, 책갈피, 형광펜과 메모
+• 문서 안 검색
+• 글꼴, 글자 크기, 화면 테마 설정
+• 라이트, 다크, 눈편한 모드 제공
+• 다른 앱에서 "열기"나 "공유"로 바로 열기
+
+■ 기록 옮기기
+• 클라우드 폴더에 둔 동기화 파일로 다른 기기와 읽기 기록 맞추기
+• 기록 내보내기와 가져오기
+
+■ 함께 쓰면 좋은 앱
+• 같은 개발사의 '민스스캔'으로 종이책과 서류를 스캔해 PDF·EPUB으로 만들면, 모두리더에서 바로 이어 읽을 수 있습니다
+
+■ 개인정보
+• 회원가입이 없습니다. 문서와 읽기 기록은 기기 안에만 저장되고 개발자에게 보내지 않습니다.
+• 광고는 목록 창 맨 아래 한 칸에만 나오며, 문서를 읽는 화면에는 광고가 없습니다. 광고를 위해 Google이 광고 ID 등 기기 정보를 처리할 수 있습니다.
+
+본 제품은 한글과컴퓨터의 한/글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다. "한글", "HWP"는 (주)한글과컴퓨터의 상표이며, 모두리더는 (주)한글과컴퓨터와 관련이 없습니다.
+```
+
+### 영어 (en-US·en-GB·en-AU·en-CA 공통)
+
+**앱 이름** (28자): Modu Reader: EPUB, PDF & HWP
+
+**간단한 설명** (75자): Read EPUB, PDF, DOCX, Markdown and Korean HWP files in one app. No sign-up.
+
+**자세한 설명**
+
+```
+Open EPUB e-books, PDFs, Word (DOCX), Markdown and Korean HWP/HWPX documents — all in one app.
+
+Modu Reader brings the documents on your phone together in one place. Files you receive in messaging apps or email open directly with "Open with" or "Share".
+
+■ Supported formats
+• EPUB e-books
+• PDF
+• HWP and HWPX documents (original page view)
+• DOCX documents
+• Markdown reading and editing
+
+■ Reading
+• Remembers where you stopped, plus bookmarks, highlights and notes
+• Search inside documents
+• Font, text size and theme settings
+• Light, dark and eye-comfort modes
+• Open files straight from other apps with "Open with" or "Share"
+
+■ Move your records
+• Keep reading progress in sync across devices with a sync file in a cloud folder
+• Export and import your reading records
+
+■ Works well with
+• Scan paper books and documents into PDF or EPUB with "MinsScan" from the same developer, then keep reading in Modu Reader
+
+■ Privacy
+• No sign-up. Your documents and reading records stay on your device and are never sent to the developer.
+• Ads appear only in one slot at the bottom of the file lists — never on the reading screen. Google may process device information such as the advertising ID to serve ads.
+
+This product was developed with reference to Hancom's published HWP document format. "Hangul" and "HWP" are trademarks of Hancom Inc. Modu Reader is not affiliated with Hancom Inc.
+```
+
+### 일본어 (ja-JP)
+
+**앱 이름** (26자): Modu Reader - EPUB・PDFリーダー
+
+**간단한 설명** (44자): EPUB・PDF・Word・Markdown・韓国HWPをひとつのアプリで。会員登録不要
+
+**자세한 설명**
+
+```
+EPUB電子書籍、PDF、Word（DOCX）、Markdown、韓国のHWP・HWPX文書を、ひとつのアプリで開けます。
+
+※ アプリの画面表示は現在英語です（日本語表示は準備中です）。
+
+Modu Readerは、スマホの中のさまざまな形式の文書をまとめて読めるアプリです。メッセージアプリやメールで受け取ったファイルも、「開く」「共有」からすぐに表示できます。
+
+■ 対応形式
+• EPUB電子書籍
+• PDF
+• HWP・HWPX文書の表示（原本ページ表示に対応）
+• DOCX文書の表示
+• Markdownの閲覧と編集
+
+■ 読書機能
+• 読みかけの位置を自動保存、しおり、ハイライト、メモ
+• 文書内検索
+• フォント、文字サイズ、テーマの設定
+• ライト・ダーク・目にやさしいモード
+• 他のアプリから「開く」「共有」で直接表示
+
+■ 記録の移行
+• クラウドフォルダに置いた同期ファイルで、他の端末と読書記録をそろえる
+• 記録のエクスポートとインポート
+
+■ あわせて使いたいアプリ
+• 同じ開発元の「MinsScan」で紙の本や書類をPDF・EPUBにスキャンすれば、Modu Readerですぐに続きを読めます
+
+■ プライバシー
+• 会員登録はありません。文書と読書記録は端末の中だけに保存され、開発者には送信されません。
+• 広告はファイル一覧の一番下の1枠だけに表示され、読書画面には表示されません。広告のため、Googleが広告IDなどの端末情報を処理する場合があります。
+
+本製品はHancomが公開しているHWP文書形式を参考に開発しました。「Hangul」「HWP」はHancom Inc.の商標であり、Modu ReaderはHancom Inc.とは関係ありません。
+```
