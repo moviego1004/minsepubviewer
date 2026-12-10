@@ -226,7 +226,9 @@ function charShapeCss(data, faces) {
   const underline = (props >>> 2) & 3;
   if (underline === 1) lines.push("underline");
   if (underline === 3) lines.push("overline");
-  if ((props >>> 18) & 7) lines.push("line-through");
+  // 취소선 여부(bits 18-20)가 켜져 있어도 모양(bits 26-29)이 15(3D)이면 한글은 취소선을 그리지 않는다.
+  // HWPX 의 strikeout shape="3D" 와 같은 경우다(hwpXml.js).
+  if ((props >>> 18) & 7 && ((props >>> 26) & 15) !== 15) lines.push("line-through");
   if (lines.length) css.push(`text-decoration:${lines.join(" ")}`);
   // Spacing (자간) is a percentage of the character width. The width ratio (장평) has no CSS
   // counterpart for ordinary fonts; it is approximated by the same amount of spacing, so narrowed

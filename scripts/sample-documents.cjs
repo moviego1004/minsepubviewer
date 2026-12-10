@@ -127,7 +127,8 @@ function hwpCell(level, col, row, text, colSpan = 1, { width = 0, borderFill = 0
 }
 
 // DocInfo of a styled sample: faces 바탕 (Hangul) and Arial (Latin); character shape 0 is plain
-// 10pt, 1 is 15pt bold red on yellow; paragraph shape 0 is justified, 1 centred with a hanging
+// 10pt (its strikeout bit is set with the 3D shape Hangul does not draw), 1 is 15pt bold struck
+// out red on yellow; paragraph shape 0 is justified, 1 centred with a hanging
 // indent; border fill 1 has solid left/right lines and a grey fill. Paragraph shape 2 is boxed by
 // border fill 1 and joined with the next paragraph of that shape; 3 is numbered "^1." (level 1)
 // and 4 "(^2)" (level 2) by numbering 1 starting at 1; 5 has bullet 1 ("•").
@@ -187,8 +188,8 @@ function hwpDocInfo() {
   return Buffer.concat([
     hwpRecord(17, 0, mappings), hwpRecord(19, 1, face("바탕")), hwpRecord(19, 1, face("Arial")),
     hwpRecord(20, 1, borderFill),
-    hwpRecord(21, 1, charShape({ size: 1000 })),
-    hwpRecord(21, 1, charShape({ size: 1500, props: 2, color: 0x0000ff, shade: 0x00ffff, spacing: -6 })),
+    hwpRecord(21, 1, charShape({ size: 1000, props: (1 << 18) | (15 << 26) })),
+    hwpRecord(21, 1, charShape({ size: 1500, props: 2 | (1 << 18), color: 0x0000ff, shade: 0x00ffff, spacing: -6 })),
     hwpRecord(25, 1, paraShape({ align: 0 })),
     hwpRecord(25, 1, paraShape({ align: 3, left: 2000, indent: -4000, bottom: 600, lineSpacing: 130 })),
     hwpRecord(25, 1, paraShape({ align: 0, borderFill: 1, joined: true })),
